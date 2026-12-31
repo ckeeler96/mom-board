@@ -17,11 +17,10 @@ def _timezone(name: str) -> str:
     return name
 
 
-@asynccontextmanager
-async def lifespan(_: FastAPI):
+def prepare() -> None:
+    """Bring the data up to date and fill in what a new board starts with. The iPad app uses this too."""
     db.migrate()
     bible.balance_older_plans()
-    auth.init()
     with db.tx() as conn:
         if setting(conn, "timezone") is None:
             # Starting values only: the laptop's browser keeps the time zone current from here on.
@@ -29,6 +28,12 @@ async def lifespan(_: FastAPI):
             save_setting(conn, "display_name", "")  # the welcome asks
             save_setting(conn, "welcome", "yes")  # only a brand new board says hello
     travel.airports()  # load now so the first request is fast
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    prepare()
+    auth.init()
     stop = threading.Event()
     threading.Thread(target=oura.keep_checking, args=[stop], daemon=True).start()
     yield

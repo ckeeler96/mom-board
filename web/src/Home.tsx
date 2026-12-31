@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
-import { Fragment, type MouseEvent, useEffect, useState } from "react";
-import { type CalendarItem, type Care, type Day, type Groceries, type Habit, type Plan, type PlannedMeal, type Todo, type TravelMap, useGet } from "./api";
+import { Fragment, lazy, type MouseEvent, Suspense, useEffect, useState } from "react";
+import { onIpad, type CalendarItem, type Care, type Day, type Groceries, type Habit, type Plan, type PlannedMeal, type Todo, type TravelMap, useGet } from "./api";
 import { ReadingList } from "./Bible";
 import { BooksCard } from "./Books";
 import { ItemDialog, ItemRow, useItemDialog } from "./Calendar";
@@ -12,7 +12,7 @@ import { HolidayScene, HolidaySky, holidayPlant } from "./Holiday";
 import { mealDetail, openMealsAt, slots } from "./Meals";
 import { MayHave, usePlannedCheck } from "./Avoid";
 import { Buddy } from "./Buddy";
-import { NestArt } from "./Cardinal";
+import { NestArt } from "./Bluebird";
 import { OuraLine } from "./Oura";
 import { custom } from "./custom";
 import { Centerpiece, Flyer, useCelebration } from "./Extras";
@@ -20,6 +20,8 @@ import { useTabs } from "./tabs";
 import { useHoliday } from "./theme";
 import { ErrorText, Few } from "./ui";
 import { useFalling, WeatherCard, WeatherGlance } from "./Weather";
+
+const CopyNudge = lazy(() => import("./ipad").then((m) => ({ default: m.CopyNudge })));
 
 function useNow() {
   const [now, setNow] = useState(() => new Date());
@@ -145,6 +147,7 @@ export function HomePage({ name, today }: { name: string; today: string }) {
         <Buddy night={isNight(now)} umbrella={!!falling} />
       </section>
       <ErrorText error={calendar.error ?? plans.error ?? travel.error ?? meals.error ?? groceries.error ?? daily.error ?? todos.error} />
+      {onIpad && <Suspense><CopyNudge today={today} /></Suspense>}
       {/* Everything about today on one screen: what's on, what to check off, and the world outside. */}
       <div className="pane">
         <div className="stack">

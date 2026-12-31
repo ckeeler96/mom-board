@@ -14,6 +14,9 @@
   --round: 12px; color-scheme: light;
   font: 18.5px/1.45 var(--body); color: var(--ink); background: var(--bg);
 }
+[data-theme="bluebird"] {
+  --side: #bfdff2; --side-ink: #17394f; --side-hover: #a9d1e9; --tab: #fff; --tab-ink: #1d5a83; --accent: #1f6592; --on-accent: #fff; --tint: #e2f0f8; --bg: #f3f9fc; --card: #fff; --line: #d3e4ee; --ink: #1a2f3d; --muted: #4a6373; --edge: #6b8596; --sky-1: #fdeede; --sky-2: #fadfcd; --petal-1: #4f9fd6; --petal-2: #a9d4ee; --petal-3: #f2b48a; --world: #1d4c69; --globe-sea: #0f2f44; --globe-land: #6f9fbc; --globe-grid: #2c566f; --planned: #ffc4d8;
+}
 [data-theme="dogwood"] {
   --side: #efd0d3; --side-ink: #4b2027; --side-hover: #e7bec3; --tab: #fff; --tab-ink: #962a43; --accent: #a03250; --on-accent: #fff; --tint: #f8e8ea; --bg: #faf6f4; --card: #fff; --line: #eddcdc; --ink: #33242a; --muted: #6b5258; --edge: #94767c; --sky-1: #f6dcdf; --sky-2: #e4ecd8; --petal-1: #d9738a; --petal-2: #f3b9c2; --petal-3: #f0c05a; --world: #5c2c3a; --globe-sea: #38161f; --globe-land: #a9747f; --globe-grid: #4c2330; --planned: #ffd0b8;
 }
@@ -39,6 +42,9 @@
   --shadow: #0003; --hill: #3d5646; --hill-2: #2e4437; --stem: #6f9a72;
   --danger: #ffa195; --warm: #4a3320; --flame: #f5ab70; --water: #7cc4ec; --water-full: #3f8fc0;
   --todo: #5a8a55; --event: #cf4853; --soot: #7f95a1; --star: #f9c25b; --ring-2: #f5ab70; --outline: #9fb2bc;
+}
+[data-mode="dark"][data-theme="bluebird"] {
+  --side: #17384c; --side-ink: #e2f1fa; --side-hover: #24506a; --tab: #cfe7f5; --tab-ink: #174867; --accent: #92cdf0; --on-accent: #06263a; --tint: #21394a; --bg: #0c151b; --card: #16232c; --line: #2a3e4b; --ink: #ebf4f9; --muted: #a9bfcc; --edge: #738d9c; --sky-1: #1b3a52; --sky-2: #47363f; --petal-1: #5fabdf; --petal-2: #a9d4ee; --petal-3: #f2b48a;
 }
 [data-mode="dark"][data-theme="dogwood"] {
   --side: #45232b; --side-ink: #fbe3e6; --side-hover: #5b323b; --tab: #f6d3d8; --tab-ink: #5c1c2c; --accent: #f7a8b8; --on-accent: #3b0a18; --tint: #422a31; --bg: #1a1113; --card: #281b1f; --line: #45313a; --ink: #f8ebed; --muted: #cdb0b6; --edge: #98787f; --sky-1: #4a2932; --sky-2: #38402c; --petal-1: #e0788f; --petal-2: #f3b9c2; --petal-3: #f0c05a;
@@ -264,11 +270,11 @@ li.reading a { display: inline-flex; align-items: center; gap: 4px; font-size: .
 .celebration i { display: block; width: 14px; height: 24px; margin: 8px auto; position: relative; left: 28px; background: var(--petal-1); clip-path: var(--leaf); }
 .celebration i:nth-of-type(3n) { background: var(--petal-3); } .celebration i:nth-of-type(3n + 1) { background: var(--petal-2); }
 
-/* The cardinals */
-.c-red { fill: #c8202f; } .c-breast { fill: #dc3d42; } .c-wing { fill: #9a1624; } .c-far { fill: #7d101c; } .c-mask { fill: #2a1a1d; } .c-eye { fill: #140b0c; stroke: #ffffff4d; stroke-width: 1; } .c-glint { fill: #fff; } .c-beak { fill: #f28c28; stroke: #b4560d; stroke-width: .9; stroke-linejoin: round; } .c-gape { fill: none; stroke: #b4560d; stroke-width: 1.2; }
-.c-line, .c-lids, .c-legs { fill: none; stroke: #6d0d18; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .c-lids { stroke: #140b0c; stroke-width: 2.6; } .c-legs { stroke: #6b4a35; stroke-width: 2.4; } [data-mode="dark"] .c-legs { stroke: #b08d74; } .c-zzz { font: 14px var(--heading); fill: var(--muted); }
-.c-mate .c-red { fill: #c09a74; } .c-mate .c-breast { fill: #dcbd95; } .c-mate .c-wing { fill: #a9523f; } .c-mate .c-far { fill: #8c4233; } .c-mate .c-mask { fill: #5a4338; } .c-mate .c-line { stroke: #743327; } .c-sprig path { fill: none; stroke: #5d7a4a; stroke-width: 1.8; } .c-sprig ellipse { fill: #4d7450; } .c-sprig circle { fill: #c8202f; }
-.c-chick { fill: #b98d62; stroke: #7d5a3c; stroke-width: .8; } .n-bowl { fill: #8d6846; } .n-twig { fill: none; stroke: #5f432c; stroke-width: 2.6; stroke-linecap: round; } .n-egg { fill: #f2f0e4; stroke: #a89f86; stroke-width: .8; } .n-speck { stroke: #94714f; stroke-width: 2.2; stroke-linecap: round; }
+/* The bluebirds */
+.c-body { fill: #6db5e3; } .c-breast { fill: #f2b48a; } .c-belly { fill: #fff6ea; } .c-wing { fill: #3d8cc4; } .c-far { fill: #2f77ab; } .c-cheek { fill: #f59a94; opacity: .75; } .c-eye { fill: #14202b; stroke: #ffffff4d; stroke-width: 1; } .c-glint { fill: #fff; } .c-beak { fill: #4a4a55; stroke: #2c2c35; stroke-width: .9; stroke-linejoin: round; } .c-gape { fill: none; stroke: #1f1f27; stroke-width: 1.2; }
+.c-line, .c-lids, .c-legs { fill: none; stroke: #23608f; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .c-lids { stroke: #14202b; stroke-width: 2.6; } .c-legs { stroke: #5a4a42; stroke-width: 2.4; } [data-mode="dark"] .c-legs { stroke: #b08d74; } .c-zzz { font: 14px var(--heading); fill: var(--muted); }
+.c-mate .c-body { fill: #a9c6d8; } .c-mate .c-breast { fill: #f3cdae; } .c-mate .c-wing { fill: #6ba3c8; } .c-mate .c-far { fill: #578db1; } .c-mate .c-line { stroke: #41728f; } .c-sprig path { fill: none; stroke: #5d7a4a; stroke-width: 1.8; } .c-sprig ellipse { fill: #4d7450; } .c-sprig circle { fill: #c8202f; }
+.c-chick { fill: #9dc4dc; stroke: #4d7f9f; stroke-width: .8; } .n-bowl { fill: #8d6846; } .n-twig { fill: none; stroke: #5f432c; stroke-width: 2.6; stroke-linecap: round; } .n-egg { fill: #a5d8ea; stroke: #5a9bb3; stroke-width: .8; }
 .h-post { fill: #7a5538; } .h-wall { fill: #eee3cf; stroke: #a08a6a; } .h-boards { fill: none; stroke: #cbbb9d; } .h-door { fill: #33251c; } .h-roof { fill: #34566a; } .h-snow { fill: #fff; opacity: 0; } .winter .h-snow { opacity: 1; } .h-chick .c-eye { stroke: none; }
 .nest { flex: none; width: 74px; margin: -8px 0 -4px; } .nest svg { display: block; width: 100%; overflow: visible; }
 
@@ -716,3 +722,9 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 8
   @keyframes pop { 40% { transform: scale(1.35); } }
   .button, .item, .bubble, .quick-add, nav a { transition: background-color .15s, filter .15s; }
 }
+
+/* Only in the iPad app */
+.steps { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; }
+.file-button { position: relative; overflow: hidden; } .file-button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 100px; }
+.file-button:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.copy-nudge { flex-direction: row; flex-wrap: wrap; align-items: center; padding-block: 14px; } .copy-nudge > p { min-width: 260px; } .copy-nudge > .button { align-self: center; }

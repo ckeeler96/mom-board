@@ -49,7 +49,7 @@ const beds: Record<Season, ((p: Tone) => ReactNode)[]> = {
   fall: [Mum, Grass, Susan, Mum], winter: [Berries, Spruce, Berries, Grass],
 };
 
-/** Bare ground behind the cardinal and beside the birdhouse, so both stand out. */
+/** Bare ground behind the bluebird and beside the birdhouse, so both stand out. */
 export const spots = Array.from({ length: 15 }, (_, i) => ({ x: 14 + i * 27 + (i % 3) * 5, y: 153 - (i % 4) * 5, size: 0.95 + ((i * 7) % 5) * 0.12, tone: (i % 3) + 1 })).filter((_, i) => i !== 9 && i !== 10);
 
 export function Plant({ season, spot: { x, y, size, tone }, i }: { season: Season; spot: (typeof spots)[number]; i: number }) {

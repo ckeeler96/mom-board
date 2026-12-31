@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Ellipsis } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { type OuraStatus, type Settings, useGet, useSave } from "./api";
+import { onIpad, type OuraStatus, type Settings, useGet, useSave } from "./api";
 import { BiblePage } from "./Bible";
 import { BooksPage } from "./Books";
 import { Branch, seasonOf } from "./Garden";
@@ -36,7 +36,7 @@ const pageFromHash = () => {
 };
 
 /** iPads call themselves Macs, but unlike a Mac they have a touch screen. */
-const onLaptop = navigator.maxTouchPoints === 0;
+const onLaptop = onIpad || navigator.maxTouchPoints === 0;
 
 /** Keep the board on the laptop's time zone, and refresh everything when the date changes. */
 function useLaptopClock(settings?: Settings) {
@@ -94,7 +94,7 @@ export function App() {
   return (
     <div className="shell">
       <nav aria-label="Main">
-        <p className="brand"><img src="/icon.svg" alt="" width="34" height="34" />{display_name}'s board</p>
+        <p className="brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="34" height="34" />{display_name}'s board</p>
         <QuickAdd today={today} />
         <FocusPill />
         {shown.map(({ id, name, icon: Icon }) => (
@@ -147,7 +147,7 @@ function Login() {
       <Branch season={seasonOf(new Date().toLocaleDateString("en-CA"))} />
       <section className="card login">
         <BuddyPeeking />
-        <img src="/icon.svg" alt="" width="56" height="56" />
+        <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="56" height="56" />
         <h1>Welcome back</h1>
         <Form
           submit="Log in"

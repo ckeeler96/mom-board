@@ -1,9 +1,9 @@
 import { Star, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { Birdhouse, cardinal, Mate, Pair } from "./Cardinal";
+import { Birdhouse, bluebird, Mate, Pair } from "./Bluebird";
 import { GardenCard } from "./GardenCard";
 
-/* This is the one file to edit to make the board personal. The cardinals and the garden fill
+/* This is the one file to edit to make the board personal. The bluebirds and the garden fill
  * most of the slots, and special days are still empty. A slot set to null leaves no gap. CUSTOMIZE.md explains each one. */
 
 export type Outfit = "glasses" | "shades" | "scarf" | "chef" | "spa" | "cross";
@@ -37,7 +37,7 @@ type Custom = {
 };
 
 export const custom: Custom = {
-  buddy: { name: "the cardinal", sayings: ["Cheer, cheer, cheer!", "Good to see you", "Birdie, birdie, birdie!", "What a pretty day"], art: cardinal },
+  buddy: { name: "the bluebird", sayings: ["Chur-lee, chur-lee!", "Good to see you", "Tru-a-lee!", "What a pretty day"], art: bluebird },
   flyer: Mate,
   centerpiece: { label: "Birdhouse", words: "Somebody's home", art: Birdhouse },
   celebration: Pair,

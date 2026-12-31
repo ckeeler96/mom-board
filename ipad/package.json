@@ -1,0 +1,7 @@
+{
+  "name": "mom-board-ipad",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "pyodide": "314.0.8" }
+}

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 export const themes = [
+  { id: "bluebird", name: "Bluebird", swatch: "#a9d2ec" },
   { id: "cardinal", name: "Cardinal", swatch: "linear-gradient(135deg, #26434f 50%, #c8202f 50%)" },
   { id: "dogwood", name: "Dogwood", swatch: "#eebac1" },
   { id: "hydrangea", name: "Hydrangea", swatch: "#8fa3df" },

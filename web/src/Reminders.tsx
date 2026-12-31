@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { type Reminder, useGet, useSave } from "./api";
+import { onIpad, type Reminder, useGet, useSave } from "./api";
 import { clock, dayRange, shortDay, toDay } from "./dates";
 import { BuddyPeeking } from "./Buddy";
 import { ErrorText } from "./ui";
 
 /** Only a page on this Mac (or over https) may use the system's own notifications. */
-const canNotify = "Notification" in window && window.isSecureContext;
+const canNotify = !onIpad && "Notification" in window && window.isSecureContext;
 const SHOWN = "reminders-shown";
 
 /** Mac notifications for this device, once each, even with the board open in two tabs. */
@@ -16,7 +16,7 @@ export function notify(key: string, title: string, body: string) {
   if (shown.includes(key)) return;
   localStorage.setItem(SHOWN, JSON.stringify([...shown, key].slice(-60)));
   try {
-    const note = new Notification(title, { body, tag: key, icon: "/icon.svg" });
+    const note = new Notification(title, { body, tag: key, icon: `${import.meta.env.BASE_URL}icon.svg` });
     note.onclick = () => { window.focus(); note.close(); };
   } catch { /* some phones refuse these; the pop-up on the board still shows */ }
 }
@@ -77,7 +77,7 @@ export function NotificationSettings() {
     <section className="card">
       <h2>Reminders</h2>
       <p className="muted">
-        Events and to-dos can have a reminder. It pops up on the board, which has to be open in a tab or window.
+        Events and to-dos can have a reminder. {onIpad ? "It pops up while the board is open on the iPad." : "It pops up on the board, which has to be open in a tab or window."}
       </p>
       {state === "granted" && (
         <>
@@ -92,7 +92,7 @@ export function NotificationSettings() {
         </>
       )}
       {state === "denied" && <p>Notifications are blocked for the board. They can be allowed again in the browser's own settings, under Websites or Site settings.</p>}
-      {state === "unavailable" && <p>This browser can't show system notifications from the board. They work on the Mac the board runs on.</p>}
+      {state === "unavailable" && !onIpad && <p>This browser can't show system notifications from the board. They work on the Mac the board runs on.</p>}
     </section>
   );
 }

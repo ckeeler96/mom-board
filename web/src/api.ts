@@ -185,6 +185,9 @@ export type OuraNumbers = {
 };
 export type OuraDay = { numbers: OuraNumbers | null; connected: boolean; problem: string | null; days_saved: number };
 
+/** True in the iPad app, where the whole board runs on the iPad itself. See ipad/README.md. */
+export const onIpad = import.meta.env.MODE === "ipad";
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -200,7 +203,7 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, "Can't reach the board. Check that Docker Desktop or OrbStack is running on the Mac.");
+    throw new ApiError(0, onIpad ? "The board stopped. Close it and open it again." : "Can't reach the board. Check that Docker Desktop or OrbStack is running on the Mac.");
   }
   if (response.ok) return response.status === 204 ? (undefined as T) : response.json();
   const detail = await response.json().then((b) => b.detail, () => null);

@@ -1,11 +1,32 @@
 # Mom Board
 
-A private, self-hosted life dashboard. It runs on a Mac in Docker and is used from a web browser.
+A private life dashboard. It runs either on an iPad by itself, or on a Mac in Docker and is used from a web browser.
 
 **Ready now:** Home, Daily, Calendar, Planner, Goals, Weather, Bible, Books, Skin & Hair, Meals (with groceries) and Travel.
 **Still to come:** see [backlog.md](backlog.md).
 
-## Start it (Mac, Apple Silicon or Intel)
+## On an iPad, with no computer
+
+The iPad app is the whole board, kept on the iPad itself. It isn't in the App Store: it's added from Safari, then opens full
+screen from its own icon and works without internet.
+
+**Once, on GitHub:** Settings → Pages → Source: **GitHub Actions**. Then Actions → **iPad app** → **Run workflow**. This puts
+the empty app at `https://<account>.github.io/mom-board/`. The address is public, but nothing anyone adds on the board is there.
+
+**On the iPad** (iPadOS 18.6 or later):
+
+1. Open that address in Safari.
+2. Tap Share → **Add to Home Screen** → **Add**.
+3. Open the board from its bluebird icon. The first time takes a minute.
+
+- **Save copies.** Everything is on that one iPad, and removing the app from the Home Screen erases it. Settings → Copies saves
+  the board to a file, best kept in iCloud Drive, and brings it back. A backup from the Mac version works too.
+- **Updates** come by themselves after each push. They download when the app opens and show the next time it's opened.
+- **Not in the iPad app:** Oura, live plane positions, and reminders while the board is closed.
+
+How it works is in [ipad/README.md](ipad/README.md).
+
+## On a Mac (Apple Silicon or Intel)
 
 1. Install and open [OrbStack](https://orbstack.dev) (lighter on the Mac, free for personal use) or
    [Docker Desktop](https://www.docker.com/products/docker-desktop/). Either one works; only one is needed.

@@ -1,6 +1,6 @@
 import type { BuddyArt } from "./custom";
 
-/* The cardinals, all drawn here: him, his mate, the chicks and their house. */
+/* The bluebirds, all drawn here: him, his mate, the chicks and their house. */
 
 /** Facing forward. Drawn so the outfits and holiday hats fit: head at 50, 36. */
 function Him({ closed, legs = true }: { closed?: boolean; legs?: boolean }) {
@@ -8,12 +8,12 @@ function Him({ closed, legs = true }: { closed?: boolean; legs?: boolean }) {
     <>
       {legs && <path className="c-legs" d="M43 98v9m-5 1 5-3 5 3M57 98v9m-5 1 5-3 5 3" />}
       {legs && <g className="buddy-tail"><path className="c-wing" d="M58 88 88 108q5 3 1 5l-9 1L52 98Z" /></g>}
-      <path className="c-red" d="M50 0C54 6 60 10 66 15c9 7 12 17 12 27 8 12 9 27 4 39-5 13-17 20-32 20s-27-7-32-20c-5-12-4-27 4-39 0-10 3-20 12-27C42 11 48 7 50 0Z" />
-      <path className="c-breast" d="M50 56c13 0 20 8 20 21 0 13-8 21-20 21s-20-8-20-21c0-13 7-21 20-21Z" />
-      <path className="c-line" d="M45 6q3 5 2 11M55 8q-1 5 1 9M42 78q3 3 6 0M52 78q3 3 6 0M47 87q3 3 6 0" />
+      <path className="c-body" d="M50 5C68 5 79 19 79 40c8 13 8 29 3 41-5 13-17 20-32 20s-27-7-32-20c-5-12-5-28 3-41C21 19 32 5 50 5Z" />
+      <path className="c-breast" d="M50 53c14 0 22 9 22 23 0 14-9 22-22 22s-22-8-22-22c0-14 8-23 22-23Z" /><path className="c-belly" d="M50 78c8 0 13 4 13 10-3 7-8 10-13 10s-10-3-13-10c0-6 5-10 13-10Z" />
+      <path className="c-line" d="M50 6q-3-5 1-8M50 6q2-4 6-4" />
       <g className="c-left"><path className="c-wing" d="M21 48C9 60 8 82 25 95c7-12 6-34-4-47Z" /><path className="c-line" d="M15 74q6 2 11 0M17 83q5 2 9 1" /></g>
       <g className="c-right"><path className="c-wing" d="M79 48c12 12 13 34-4 47-7-12-6-34 4-47Z" /><path className="c-line" d="M85 74q-6 2-11 0M83 83q-5 2-9 1" /></g>
-      <path className="c-mask" d="M50 36c8-3 15 1 15 8 0 8-6 16-15 16s-15-8-15-16c0-7 7-11 15-8Z" />
+      <circle className="c-cheek" cx="29" cy="43" r="4.6" /><circle className="c-cheek" cx="71" cy="43" r="4.6" />
       {closed
         ? <path className="c-lids" d="M30 32q6 6 12 0M58 32q6 6 12 0" />
         : (
@@ -22,7 +22,7 @@ function Him({ closed, legs = true }: { closed?: boolean; legs?: boolean }) {
             <circle className="c-glint" cx="37.8" cy="29.2" r="1.8" /><circle className="c-glint" cx="65.8" cy="29.2" r="1.8" />
           </g>
         )}
-      <path className="c-beak" d="M40 43q10-8 20 0-2 10-10 13-8-3-10-13Z" /><path className="c-gape" d="M41 44q4.5 4.5 9 4.5t9-4.5" />
+      <path className="c-beak" d="M43 41q7-6 14 0-1.500 7.500-7 10-5.500-2.500-7-10Z" /><path className="c-gape" d="M43.500 41.500q3.200 3 6.500 3t6.500-3" />
     </>
   );
 }
@@ -35,7 +35,7 @@ const Twigs = () => (
 );
 
 /** Sits by day, sleeps in the nest at night, and looks over cards. */
-export const cardinal: BuddyArt = ({ pose, happy, outfit, wearing: ready }) => {
+export const bluebird: BuddyArt = ({ pose, happy, outfit, wearing: ready }) => {
   // His eyes sit a little higher and wider than the ready-made glasses do.
   const wearing = outfit === "glasses" || outfit === "shades" || outfit === "spa" ? <g transform="translate(-13.5 -10.4) scale(1.27 1.15)">{ready}</g> : ready;
   return pose === "asleep" ? (
@@ -57,11 +57,11 @@ function Flying({ mate, sprig }: { mate?: boolean; sprig?: boolean }) {
     <g className={mate ? "c-mate" : undefined}>
       <path className="c-wing c-far" d="M82 40C80 22 66 6 46 0c2 18 8 32 22 44Z" />
       <path className="c-wing" d="M42 46 6 58q-6 3-1 6l38-3Z" /><path className="c-line" d="M12 60l28-7" />
-      <path className="c-red" d="M32 52C44 38 66 32 90 33 96 24 104 18 116 14c-1 6 0 9 3 13 7 3 11 8 11 15 0 7-5 12-13 14C104 68 82 74 62 70 48 67 38 61 32 52Z" />
+      <path className="c-body" d="M32 52C44 38 66 32 90 33 95 25 104 20 113 20c11 0 18 8 18 19 0 9-5 15-14 17C104 68 82 74 62 70 48 67 38 61 32 52Z" />
       <path className="c-breast" d="M58 64c18 5 40 1 56-10-10 14-32 21-50 17-4-1-6-4-6-7Z" />
       <g className="c-flap"><path className="c-wing" d="M94 42C98 20 90-2 70-14 60 6 56 26 64 46c8 6 22 4 30-4Z" /><path className="c-line" d="M72-4c6 14 9 28 8 44M66 10c4 10 6 20 6 32" /></g>
-      <path className="c-mask" d="M121 32c8 0 12 5 11 11-1 6-6 9-12 9-4-5-5-14 1-20Z" />
-      <path className="c-beak" d="M127 35q11 1 15 9-8 6-17 4Z" />
+      <circle className="c-cheek" cx="118" cy="44" r="3.4" />
+      <path className="c-beak" d="M129 34q9 1 13 7-7 4-13 3Z" />
       <circle className="c-eye" cx="118" cy="35" r="3.4" /><circle className="c-glint" cx="119" cy="34" r="1.1" />
       {sprig && <g className="c-sprig"><path d="M138 45q12 6 16 18" /><ellipse cx="150" cy="50" rx="6" ry="3.2" transform="rotate(20 150 50)" /><ellipse cx="146" cy="57" rx="6" ry="3.2" transform="rotate(75 146 57)" /><circle cx="155" cy="65" r="3.2" /></g>}
     </g>
@@ -105,7 +105,6 @@ export function NestArt({ eggs, hatched }: { eggs: number; hatched: boolean }) {
         : SPOTS.slice(0, eggs).map((x) => (
           <g key={x} className="egg" transform={`translate(${x} 0)`}>
             <path className="n-egg" d="M0-17c6 0 9 8 9 14S5 9 0 9-9 3-9-3s3-14 9-14Z" />
-            <path className="n-speck" d="M-3-9h.01M3-11h.01M4-4h.01M-5-2h.01M0-5h.01M2 1h.01" />
           </g>
         ))}
       <g transform="translate(0 2)"><Twigs /></g>

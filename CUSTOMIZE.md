@@ -1,11 +1,11 @@
 # Make it hers
 
 Everything personal goes in one file: `web/src/custom.tsx`. It has six slots. Change one, set it to `null` to leave it
-out, then run `docker compose up -d --build`.
+out, then run `docker compose up -d --build`. The iPad app updates by itself after a push.
 
 | Slot | Now | Where it shows |
 | --- | --- | --- |
-| `buddy` | The cardinal | On nearly every page and in reminders. Tapping him brings petals and one of his sayings. |
+| `buddy` | The bluebird | On nearly every page and in reminders. Tapping him brings petals and one of his sayings. |
 | `flyer` | His mate, with a sprig of berries | Crosses the sky on Home once, then rests there. |
 | `centerpiece` | A birdhouse | Stands in the garden on Home and on the bookshelf. Tapping it shows its words. |
 | `celebration` | The pair, flying up | When every habit is done, a goal is reached or a focus timer ends. |
@@ -13,7 +13,7 @@ out, then run `docker compose up -d --build`.
 | `extraDays` | Empty | Special days on the calendar in their own style, with a button to hide them. |
 
 - **His sayings** are in `custom.tsx`. A family joke fits well here.
-- **The drawings** of the birds, nest and birdhouse are in `web/src/Cardinal.tsx`.
+- **The drawings** of the birds, nest and birdhouse are in `web/src/Bluebird.tsx`.
 - **The garden** on Home changes with the seasons. The flowers are in `web/src/Garden.tsx`.
 - **The garden and bird tips** are in `web/src/gardenTips.ts`. They follow the first town on the Weather tab: its usual frost
   dates, its forecast and the birds of its region. Without a town, there's a general tip for each month.
@@ -26,7 +26,7 @@ extraDays: { label: "Family days", icon: Star, days: [{ id: "mothers-day", day: 
 
 ## A different buddy
 
-Replace `cardinal` with a drawing of your own:
+Replace `bluebird` with a drawing of your own:
 
 ```tsx
 buddy: {
@@ -51,5 +51,5 @@ buddy: {
 - The classes `buddy-tail`, `buddy-eyes` and `buddy-breath` on parts of a drawing make them swish, blink and breathe.
 
 This repository is public, so anyone can see what goes into these files, pictures included. What is typed into the board
-itself stays in the `data` folder and is never uploaded.
+itself stays in the `data` folder, or on the iPad, and is never uploaded.
 That includes health details such as allergies: add those on the board, under Meals → Foods to avoid, not here.

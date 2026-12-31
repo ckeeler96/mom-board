@@ -2,7 +2,7 @@ import "@fontsource-variable/source-sans-3";
 import "@fontsource/young-serif";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
-import { ApiError } from "./api";
+import { ApiError, onIpad } from "./api";
 import { App } from "./App";
 import { applyLook, checkDay, macIsDark } from "./theme";
 import "./styles.css";
@@ -22,8 +22,11 @@ const client = new QueryClient({
     mutations: { networkMode: "always" },
   },
 });
-createRoot(document.getElementById("root")!).render(
+const root = createRoot(document.getElementById("root")!);
+const board = (
   <QueryClientProvider client={client}>
     <App />
-  </QueryClientProvider>,
+  </QueryClientProvider>
 );
+if (onIpad) import("./ipad").then(({ Start }) => root.render(<Start>{board}</Start>));
+else root.render(board);

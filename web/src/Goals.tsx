@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Flame, ImagePlus, Pencil, Plus, X } from "lucide-react";
 import { type ChangeEvent, useState } from "react";
-import { type Challenge, type Goal, type GoalArea, type VisionBoard, useGet, useSave } from "./api";
+import { onIpad, type Challenge, type Goal, type GoalArea, type VisionBoard, useGet, useSave } from "./api";
 import { addDays, format, longDay, shortDay } from "./dates";
 import { Buddy } from "./Buddy";
 import { DateChoice } from "./Planner";
@@ -313,7 +313,7 @@ function Boards() {
     <>
       <ErrorText error={error ?? add.error} />
       {data?.length === 0 && (
-        <section className="card empty"><h2>Picture the life you're building</h2><p>Fill a board with photos and words that inspire you. Pictures stay on this Mac.</p><button className="button primary" onClick={() => setForm("new")}>Make a board</button></section>
+        <section className="card empty"><h2>Picture the life you're building</h2><p>Fill a board with photos and words that inspire you. Pictures stay on this {onIpad ? "iPad" : "Mac"}.</p><button className="button primary" onClick={() => setForm("new")}>Make a board</button></section>
       )}
       {board && (
         <>
