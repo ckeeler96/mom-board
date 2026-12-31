@@ -1,0 +1,10 @@
+# Her data stays on the Mac and is never committed.
+/data/*
+!/data/.gitkeep
+.env
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+web/dist/
+api/app/towns.db

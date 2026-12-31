@@ -1,0 +1,29 @@
+{
+	admin off
+	auto_https off
+}
+
+:8000 {
+	encode zstd gzip
+	header {
+		# Browsers refuse to let the page load from, or send anything to, any other server.
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+	}
+
+	handle /api/* {
+		header Cache-Control no-store
+		reverse_proxy api:8000
+	}
+
+	handle {
+		root * /srv
+		# Oura's sign-in comes back here; the page itself finishes it.
+		rewrite /oura /
+		# Re-check pages every time so updates show up right away; built assets have unique names.
+		@pages not path /assets/*
+		header @pages Cache-Control no-cache
+		file_server
+	}
+}

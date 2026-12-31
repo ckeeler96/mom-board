@@ -1,0 +1,8 @@
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [react()],
+  server: { proxy: { "/api": "http://localhost:8081" } },
+  build: { chunkSizeWarningLimit: 1000 }, // the globe's map data is large but loads only with Travel
+});

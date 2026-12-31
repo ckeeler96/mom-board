@@ -1,0 +1,40 @@
+name: mom-board
+
+services:
+  # The interface, and the only way in. It passes /api requests to the api container.
+  web:
+    build: ./web
+    image: mom-board-web
+    restart: unless-stopped
+    ports:
+      # This Mac only. Other devices come in through Tailscale; see the README.
+      - "127.0.0.1:${PORT:-8081}:8000"
+    mem_limit: 128m
+    logging: &small-logs
+      driver: json-file
+      options: {max-size: 5m, max-file: "2"}
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Stores and serves the data.
+  api:
+    build: ./api
+    image: mom-board-api
+    restart: unless-stopped
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD in the .env file}
+      LIVE_FLIGHTS: ${LIVE_FLIGHTS:-true}
+      WEATHER: ${WEATHER:-true}
+      BOOK_LOOKUP: ${BOOK_LOOKUP:-true}
+    mem_limit: 512m  # it normally uses under 100 MB; this leaves room for restoring a backup full of photos
+    logging: *small-logs
+    volumes:
+      # Everything entered lives in ./data on the Mac, outside the containers.
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 5m
+      timeout: 5s
+      start_period: 20s
+      start_interval: 1s
