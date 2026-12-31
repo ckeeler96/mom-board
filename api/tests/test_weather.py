@@ -1,4 +1,5 @@
 import time
+from datetime import date, timedelta
 
 import httpx
 import pytest
@@ -29,12 +30,20 @@ def alert(event="Winter Storm Warning", severity="Severe", until="2027-01-02T07:
                            "instruction": None, "ends": until, "expires": until, "messageType": "Alert"} | changes}
 
 
+def nights(start, end, frosty=lambda d: d.month in (11, 12, 1, 2, 3) or (d.month, d.day) in ((10, 29), (4, 8))):
+    days = [date.fromisoformat(start) + timedelta(days=n) for n in range((date.fromisoformat(end) - date.fromisoformat(start)).days + 1)]
+    return {"daily_units": {"temperature_2m_min": "°F"}, "daily": {"time": [d.isoformat() for d in days], "temperature_2m_min": [30.5 if frosty(d) else 45.0 for d in days]}}
+
+
 @pytest.fixture
 def service(monkeypatch):
     calls = []
-    state = {"forecast": forecast(), "alerts": {"features": []}, "status": 200}
+    state = {"forecast": forecast(), "alerts": {"features": []}, "status": 200, "past": nights, "past_calls": []}
 
     def get(url, params, **kwargs):
+        if url == weather.PAST_URL:
+            state["past_calls"].append(params)
+            return httpx.Response(state["status"], request=httpx.Request("GET", url), json=state["past"](params["start_date"], params["end_date"]))
         calls.append((url, params))
         return httpx.Response(state["status"], request=httpx.Request("GET", url),
                               json=state["forecast" if "open-meteo" in url else "alerts"])
@@ -143,3 +152,40 @@ def test_can_be_turned_off(api, service, monkeypatch):
     monkeypatch.setenv("WEATHER", "false")
     assert api.get("/api/weather").json() == {"enabled": False, "places": [], "checking": False}
     assert service[1] == []
+
+
+def test_usual_frost_dates_for_the_main_town_once_a_year(api, service, clock):
+    state, _ = service
+    clock("2027-01-01T18:00")
+    api.post("/api/weather/places", json=NASHVILLE)
+    api.post("/api/weather/places", json=ATHENS)
+    first, second = ask(api)
+    assert first["frost"] == {"through": 2026, "first": "10-29", "last": "04-08"} and second["frost"] is None
+    [asked] = state["past_calls"]
+    assert (asked["latitude"], asked["start_date"], asked["end_date"]) == (36.17, "2016-08-01", "2026-07-31")
+    weather._cache.clear()  # as after a restart
+    ask(api)
+    assert len(state["past_calls"]) == 1
+    clock("2027-08-12T18:00")
+    age("frost", 10**8)
+    ask(api)
+    assert len(state["past_calls"]) == 2 and ask(api)[0]["frost"]["through"] == 2027
+
+
+def test_no_frost_dates_where_it_rarely_freezes(api, service):
+    state, _ = service
+    state["past"] = lambda a, b: nights(a, b, lambda d: d.year == 2020 and d.month == 1)
+    api.post("/api/weather/places", json=ATHENS)
+    frost = ask(api)[0]["frost"]
+    assert (frost["first"], frost["last"]) == (None, None)
+
+
+def test_frost_lookup_that_fails_leaves_the_weather_alone(api, service):
+    state, _ = service
+    state["past"] = lambda a, b: {"daily_units": {"temperature_2m_min": "°F"}, "daily": {"time": ["2026-01-01"], "temperature_2m_min": [None]}}
+    api.post("/api/weather/places", json=NASHVILLE)
+    [place] = ask(api)
+    assert place["frost"] is None and place["forecast"] and not place["failed"]
+    age("frost", 1800)
+    ask(api)
+    assert len(state["past_calls"]) == 1  # an hour before trying again

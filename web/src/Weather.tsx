@@ -30,7 +30,7 @@ const hourName = (time: string) => new Date(time).toLocaleTimeString("en-US", { 
 export const useWeather = (enabled = true) =>
   useGet<Weather>("/weather", { enabled, refetchInterval: (query) => (query.state.data?.checking ? 2000 : 5 * 60_000) });
 
-/** What falls on the tulips on Home. */
+/** What falls on the garden on Home. */
 export function useFalling() {
   const now = useWeather(useTabs()("weather")).data?.places[0]?.forecast?.now;
   return now && sky(now.code).wet;

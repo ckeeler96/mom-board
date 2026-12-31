@@ -61,7 +61,8 @@ no others:
 - **Oura, only once connected:** about once an hour it asks Oura for new numbers. It sends the sign-in
   details Oura issued and the dates it wants, nothing from the board.
 - **Weather, once a town is chosen:** the rough position of each town on the Weather tab, to Open-Meteo and the
-  US National Weather Service.
+  US National Weather Service. Once a year it also asks Open-Meteo for past nightly lows in the main town, to work out
+  the usual frost dates for the garden tips.
 - **Books:** the title and author of a book, to Open Library, for its details and cover.
 
 Flights, weather and books can each be turned off in `.env`; more about them is under "What it does".
@@ -75,7 +76,9 @@ esv.org only when clicked.
 - **Stop:** `docker compose down`
 - **Change the look:** Settings → Look has the colors, the background, and light, dark or automatic. Each device remembers its own.
 - **The garden:** the scene on Home follows the seasons, and an egg appears in the nest for each quarter of the day's habits.
-  They hatch when everything is done. To change the birds, their sayings or the monthly tips, see [CUSTOMIZE.md](CUSTOMIZE.md).
+  They hatch when everything is done. To change the birds, their sayings or the garden tips, see [CUSTOMIZE.md](CUSTOMIZE.md).
+- **Garden tips:** the card on Home follows the first town on the Weather tab: when frost usually comes and goes there, this
+  week's forecast, and the birds of that region. Frost dates are typical ones, so check the forecast before planting.
 - **Holidays:** the board dresses up for New Year's, Valentine's Day, Holy Week, Easter, Independence Day, Thanksgiving and
   Christmas, then goes back to her colors. The switch is under Settings → Look. The dates are worked out on the board.
 - **Hide a tab:** Settings → Tabs. What's in it is kept, and it stops loading and updating until it's back on.

@@ -9,13 +9,14 @@ out, then run `docker compose up -d --build`.
 | `flyer` | His mate, with a sprig of berries | Crosses the sky on Home once, then rests there. |
 | `centerpiece` | A birdhouse | Stands in the garden on Home and on the bookshelf. Tapping it shows its words. |
 | `celebration` | The pair, flying up | When every habit is done, a goal is reached or a focus timer ends. |
-| `homeCard` | This month in the garden | One card on Home: something for the garden and something for the birds. |
+| `homeCard` | Garden and birds | One card on Home: what to do this week, for her town and its weather. |
 | `extraDays` | Empty | Special days on the calendar in their own style, with a button to hide them. |
 
 - **His sayings** are in `custom.tsx`. A family joke fits well here.
 - **The drawings** of the birds, nest and birdhouse are in `web/src/Cardinal.tsx`.
 - **The garden** on Home changes with the seasons. The flowers are in `web/src/Garden.tsx`.
-- **The monthly tips** are in `web/src/GardenCard.tsx`. They suit places with four seasons, so change them to fit her yard.
+- **The garden and bird tips** are in `web/src/gardenTips.ts`. They follow the first town on the Weather tab: its usual frost
+  dates, its forecast and the birds of its region. Without a town, there's a general tip for each month.
 
 Special days look like this:
 

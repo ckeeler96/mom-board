@@ -272,7 +272,7 @@ li.reading a { display: inline-flex; align-items: center; gap: 4px; font-size: .
 .h-post { fill: #7a5538; } .h-wall { fill: #eee3cf; stroke: #a08a6a; } .h-boards { fill: none; stroke: #cbbb9d; } .h-door { fill: #33251c; } .h-roof { fill: #34566a; } .h-snow { fill: #fff; opacity: 0; } .winter .h-snow { opacity: 1; } .h-chick .c-eye { stroke: none; }
 .nest { flex: none; width: 74px; margin: -8px 0 -4px; } .nest svg { display: block; width: 100%; overflow: visible; }
 
-.garden-card li { display: flex; align-items: center; gap: 12px; padding: 7px 0; line-height: 1.35; } .garden-card li > span { flex: 1; } .garden-card li > svg { flex: none; color: var(--accent); }
+.garden-card li { display: flex; align-items: center; gap: 10px; padding: 6px 0; line-height: 1.3; } .garden-card li > span { flex: 1; } .garden-card li > svg { flex: none; color: var(--accent); }
 .may-have { display: flex; align-items: center; gap: 5px; width: fit-content; margin-top: 4px; padding: 2px 9px; border-radius: 7px; background: var(--warm); color: var(--danger); font-size: .88rem; font-weight: 700; text-decoration: none; } .may-have svg { flex: none; } .weather-alert.note { display: block; font-weight: 400; }
 
 .c-peek { clip-path: inset(-60% -20% 0); }

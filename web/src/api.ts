@@ -143,7 +143,9 @@ export type Forecast = {
   days: { day: string; code: number; high: number; low: number; rain: number | null; uv: number | null; wind: number; sunrise: string; sunset: string }[];
 };
 export type WeatherAlert = { event: string; severe: boolean; headline: string; details: string; advice: string; until: string | null };
-export type WeatherPlace = Town & { id: number; forecast: Forecast | null; failed: boolean; alerts: WeatherAlert[]; alerts_known: boolean | null };
+/** Usual first and last frost, as "10-29". Null where it rarely freezes. */
+export type Frost = { first: string | null; last: string | null };
+export type WeatherPlace = Town & { id: number; frost: Frost | null; forecast: Forecast | null; failed: boolean; alerts: WeatherAlert[]; alerts_known: boolean | null };
 export type Weather = { enabled: boolean; places: WeatherPlace[]; checking: boolean };
 
 export type BookStatus = "want" | "reading" | "finished";

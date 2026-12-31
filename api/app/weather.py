@@ -1,26 +1,32 @@
 """Weather for the towns she picks: forecasts from Open-Meteo, and US warnings from the National Weather Service.
 
+For garden tips it also works out a town's usual frost dates, once a year, from past nightly lows.
 Only a town's rough position (to about a kilometer) goes out. Pages always get an answer at once from
 what was fetched last; fetching happens in the background.
 """
+import json
 import logging
 import os
 import threading
 import time
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from statistics import median
 
 import httpx
 from fastapi import APIRouter, HTTPException
 
 from . import db, undo
-from .common import get_or_404, utcnow
+from .common import get_or_404, save_setting, setting, utcnow
 from .travel import Stop
 
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+PAST_URL = "https://archive-api.open-meteo.com/v1/archive"
 ALERTS_URL = "https://api.weather.gov/alerts/active"
 FORECAST_SECONDS, ALERT_SECONDS, RETRY_SECONDS = 20 * 60, 5 * 60, 2 * 60
 TOO_OLD_SECONDS = 6 * 3600  # after this, an old forecast is worse than none
 MOST_PLACES = 8
+WINTERS = 10  # how many to average for the frost dates
+FROST_RETRY_SECONDS = 3600
 
 FIELDS = {
     "current": "temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m",
@@ -82,9 +88,42 @@ def _alerts(lat: float, lon: float) -> list[dict]:
     return sorted(found.values(), key=lambda a: not a["severe"])
 
 
-def _due(key: tuple, seconds: int) -> bool:
+def _last_winter() -> int:
+    """The year in which the last finished winter ended. Winters are counted from August 1 to July 31."""
+    now = utcnow()
+    return now.year if (now.month, now.day) >= (8, 10) else now.year - 1  # past days arrive about a week late
+
+
+def _frost(lat: float, lon: float) -> dict:
+    """The usual first and last frost ("10-29", "04-08"), or both null where most winters have none."""
+    through = _last_winter()
+    nights = _get(PAST_URL, {"latitude": lat, "longitude": lon, "daily": "temperature_2m_min", "temperature_unit": "fahrenheit",
+                             "timezone": "auto", "start_date": f"{through - WINTERS}-08-01", "end_date": f"{through}-07-31"})
+    freezing = 0 if "C" in nights["daily_units"]["temperature_2m_min"] else 32
+    nights = nights["daily"]
+    lows = [(date.fromisoformat(day), low) for day, low in zip(nights["time"], nights["temperature_2m_min"], strict=True) if low is not None]
+    if len(lows) < WINTERS * 350:
+        raise ValueError("too many nights are missing")
+    frosts: dict[int, list[int]] = {}
+    for day, low in lows:
+        if low <= freezing:
+            began = day.year if day.month >= 8 else day.year - 1
+            frosts.setdefault(began, []).append((day - date(began, 8, 1)).days)
+    found = {"through": through, "first": None, "last": None}
+    if len(frosts) > WINTERS / 2:
+        for name, pick in (("first", min), ("last", max)):
+            usual = date(2001, 8, 1) + timedelta(days=round(median(pick(days) for days in frosts.values())))
+            found[name] = usual.strftime("%m-%d")
+    return found
+
+
+def _frost_key(lat: float, lon: float) -> str:
+    return f"frost {lat} {lon}"
+
+
+def _due(key: tuple, seconds: int, retry: int = RETRY_SECONDS) -> bool:
     saved = _cache.get(key)
-    return saved is None or time.monotonic() - saved["tried"] > (RETRY_SECONDS if saved["failed"] else seconds)
+    return saved is None or time.monotonic() - saved["tried"] > (retry if saved["failed"] else seconds)
 
 
 def _wanted(places: list) -> list[tuple]:
@@ -95,6 +134,11 @@ def _wanted(places: list) -> list[tuple]:
             keys.append(("forecast", *spot))
         if place["country"] == "US" and _due(("alerts", *spot), ALERT_SECONDS):
             keys.append(("alerts", *spot))
+    # Garden tips are for the main town only, and the seasons they count on are the northern ones.
+    if places and places[0]["lat"] >= 20 and (places[0]["frost"] or {}).get("through") != _last_winter():
+        key = ("frost", *_spot(places[0]))
+        if _due(key, FROST_RETRY_SECONDS, FROST_RETRY_SECONDS):
+            keys.append(key)
     return list(dict.fromkeys(keys))
 
 
@@ -104,7 +148,10 @@ def _fetch(keys: list[tuple]) -> None:
             kind, lat, lon = key
             saved = _cache.get(key, {"got": None, "data": None})
             try:
-                data = (_forecast if kind == "forecast" else _alerts)(lat, lon)
+                data = {"forecast": _forecast, "alerts": _alerts, "frost": _frost}[kind](lat, lon)
+                if kind == "frost":  # kept, so it's asked for only once a year
+                    with db.tx() as conn:
+                        save_setting(conn, _frost_key(lat, lon), json.dumps(data))
                 _cache[key] = {"tried": time.monotonic(), "got": time.monotonic(), "failed": False, "data": data}
             except (httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError) as error:
                 log.warning("Weather lookup failed (%s): %s", kind, type(error).__name__)
@@ -139,6 +186,8 @@ def weather():
     """Every chosen town, the main one first. `checking` means newer numbers are on their way."""
     with db.tx(write=False) as conn:
         places = [dict(r) for r in conn.execute("SELECT * FROM weather_places ORDER BY seq, id")]
+        for place in places:
+            place["frost"] = json.loads(setting(conn, _frost_key(*_spot(place))) or "null")
     if not enabled():
         return {"enabled": False, "places": [], "checking": False}
     if (keys := _wanted(places)) and _lock.acquire(blocking=False):

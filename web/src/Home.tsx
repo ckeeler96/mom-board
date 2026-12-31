@@ -215,6 +215,7 @@ export function HomePage({ name, today }: { name: string; today: string }) {
         </div>
         <div className="stack outside">
           {on("weather") && <WeatherCard />}
+          {custom.homeCard?.()}
           {on("travel") && (<section className="card trip-card">
             {trip ? (
               <>
@@ -229,7 +230,6 @@ export function HomePage({ name, today }: { name: string; today: string }) {
               </>
             )}
           </section>)}
-          {custom.homeCard?.()}
         </div>
       </div>
       {celebration}
