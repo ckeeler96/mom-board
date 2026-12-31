@@ -15,6 +15,17 @@ A private, self-hosted life dashboard. It runs on a Mac in Docker and is used fr
 4. Open <http://localhost:8081> and log in. A new board starts empty and asks for a name, a color, which tabs to
    show and whether to start a Bible plan.
 
+**On an older Intel Mac,** the version of macOS decides whether Docker can run at all. Check it under Apple menu → About
+This Mac. As of January 2027:
+
+| macOS | MacBook Air models that stop here | What to install |
+| --- | --- | --- |
+| 15 or later | 2020 (Intel) | OrbStack or Docker Desktop, as above |
+| 14 | 2018 and 2019 | [OrbStack 2.2.5](https://docs.orbstack.dev/downgrade), the last version for macOS 14 |
+| 12 or earlier | 2017 and older | Neither one's current version runs. Run the board on a newer Mac and open it from this one's browser, as below |
+
+The board itself is small: about 100 MB of memory while running, and under 1.5 GB for the web page's build during an update.
+
 ## Reach it from other devices (Tailscale)
 
 The board only listens on the Mac itself, so nobody on the same Wi-Fi can open it. Your own devices
