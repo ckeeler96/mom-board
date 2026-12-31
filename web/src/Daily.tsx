@@ -68,7 +68,7 @@ function Rings({ data }: { data: Day }) {
     <section className="card rings" aria-label="Progress">
       {rings.map((r) => (
         <div key={r.name}>
-          <Ring heart share={r.done / r.total} text={`${r.done}/${r.total}`} color={r.color} label={`${r.name}: ${r.done} of ${r.total}`} />
+          <Ring big share={r.done / r.total} text={`${r.done}/${r.total}`} color={r.color} label={`${r.name}: ${r.done} of ${r.total}`} />
           <span>{r.name}</span>
         </div>
       ))}

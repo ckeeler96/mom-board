@@ -1,7 +1,5 @@
-import "@fontsource-variable/nunito";
-import "@fontsource/parisienne/latin-400.css";
-import "@fontsource/parisienne/latin-ext-400.css";
-import "@fontsource/yeseva-one";
+import "@fontsource-variable/source-sans-3";
+import "@fontsource/young-serif";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
 import { ApiError } from "./api";

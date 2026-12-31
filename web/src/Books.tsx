@@ -1,4 +1,4 @@
-import { BookHeart, Pencil, Plus, Search, Star, WifiOff } from "lucide-react";
+import { BookOpenText, Pencil, Plus, Search, Star, WifiOff } from "lucide-react";
 import { useState } from "react";
 import { type Book, type Books, type BookStatus, type FoundBook, useGet, useSave } from "./api";
 import { format, toDate } from "./dates";
@@ -74,8 +74,8 @@ export function BooksPage({ today }: { today: string }) {
             <Stepper unit="year" lastReached={year > thisYear} onStep={(by) => setYear(year + by)}><h2>{year}</h2></Stepper>
             <div className="book-goal">
               {goal ? (
-                <Ring heart share={done.length / goal} text={`${done.length}/${goal}`} label={`${done.length} of ${plural(goal)}`} />
-              ) : <BookHeart className="goal-icon" size={52} strokeWidth={1.5} aria-hidden />}
+                <Ring big share={done.length / goal} text={`${done.length}/${goal}`} label={`${done.length} of ${plural(goal)}`} />
+              ) : <BookOpenText className="goal-icon" size={52} strokeWidth={1.5} aria-hidden />}
               <p>
                 <strong>{goal ? `${done.length} of ${plural(goal)} read` : `${plural(done.length)} read`}</strong>
                 <span className="muted">{goal ? pace(done.length, goal, year, today) : "How many would you like to read this year?"}</span>

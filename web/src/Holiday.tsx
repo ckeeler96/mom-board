@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Holiday } from "./theme";
 
-/* What Home wears on holidays, drawn in the same 400 x 150 field as the tulips. On a laptop only the lower half shows. */
+/* What Home wears on holidays, drawn in the same 400 x 150 field as the garden. On a laptop only the lower half shows. */
 
 const sprout = (x: number, y: number, size: number, children: ReactNode) => <g key={x} transform={`translate(${x} ${y}) scale(${size})`}>{children}</g>;
 const HEART = "M0 4C-5 0-5-4-2.5-4-1-4 0-3 0-2 0-3 1-4 2.5-4 5-4 5 0 0 4Z";
@@ -52,7 +52,7 @@ const LittleFlag = () => (
 );
 
 type Spot = { x: number; y: number; size: number; tone: number };
-/** What grows on Home that day, or null for the usual tulip. */
+/** What grows on Home that day, or null for the usual garden. */
 export function holidayPlant(holiday: Holiday, { x, y, size, tone }: Spot, i: number): ReactNode {
   // Room for the manger and the tomb.
   if ((holiday === "christmas" || holiday === "easter") && Math.abs(x - 146) < 34) return <g key={x} />;

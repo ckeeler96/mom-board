@@ -109,7 +109,7 @@ function GoalCard({ goal, today, onEdit, onReached }: { goal: Goal; today: strin
     <section className="card goal" aria-label={goal.title}>
       {goal.photo && <img className="goal-photo" src={`/api/goals/${goal.id}/photo?v=${goal.photo}`} alt="" />}
       <header className="card-head">
-        {goal.share !== null && <Ring heart share={goal.share} text={`${Math.floor(goal.share * 100)}%`} label={`${Math.floor(goal.share * 100)}% there`} />}
+        {goal.share !== null && <Ring big share={goal.share} text={`${Math.floor(goal.share * 100)}%`} label={`${Math.floor(goal.share * 100)}% there`} />}
         <div className="grow">
           <h2>{goal.title}</h2>
           <p className="muted">{[AREAS.find((a) => a.value === goal.area)?.name, goal.done_on ? `Reached ${shortDay(goal.done_on)}` : goal.due && `${late ? "Was for" : "By"} ${format(goal.due, { month: "short", day: "numeric", year: "numeric" })}`].filter(Boolean).join(" · ")}</p>
@@ -195,7 +195,7 @@ function GoalForm({ goal, today, onClose }: { goal?: Goal; today: string; onClos
 const IDEAS = [
   { name: "30 days of reading", days: 30, tasks: ["Read for 20 minutes"] },
   { name: "30 days of prayer", days: 30, tasks: ["Pray", "Write down one thing you're thankful for"] },
-  { name: "75 Hard", days: 75, tasks: ["Follow your eating plan", "First 45-minute workout", "Second 45-minute workout, outside", "Drink a gallon of water", "Read 10 pages", "Take a progress photo"] },
+  { name: "30 days of walking", days: 30, tasks: ["Walk for 20 minutes", "Stretch for 5 minutes"] },
 ];
 
 function Challenges({ today }: { today: string }) {
@@ -230,7 +230,7 @@ function ChallengeCard({ challenge: c, today }: { challenge: Challenge; today: s
   return (
     <section className="card" aria-label={c.name}>
       <header className="card-head">
-        <Ring heart share={c.done / c.days} text={`${c.done}/${c.days}`} label={`${c.done} of ${c.days} days`} />
+        <Ring big share={c.done / c.days} text={`${c.done}/${c.days}`} label={`${c.done} of ${c.days} days`} />
         <div className="grow">
           <h2>{c.name}</h2>
           <p className="muted">{c.finished ? "Finished. You did it!" : c.start > today ? `Starts ${shortDay(c.start)}` : c.over ? `Ended ${shortDay(last)}` : `Ends ${shortDay(last)}`}</p>

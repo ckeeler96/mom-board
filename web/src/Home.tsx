@@ -6,10 +6,13 @@ import { BooksCard } from "./Books";
 import { ItemDialog, ItemRow, useItemDialog } from "./Calendar";
 import { addDays, covers, dayRange, longDay, shortDay } from "./dates";
 import { HabitRow, TodoRow } from "./Daily";
-import { hearts } from "./hearts";
+import { petals } from "./petals";
+import { Branch, Plant, type Season, seasonOf, spots } from "./Garden";
 import { HolidayScene, HolidaySky, holidayPlant } from "./Holiday";
 import { mealDetail, openMealsAt, slots } from "./Meals";
+import { MayHave, usePlannedCheck } from "./Avoid";
 import { Buddy } from "./Buddy";
+import { NestArt } from "./Cardinal";
 import { OuraLine } from "./Oura";
 import { custom } from "./custom";
 import { Centerpiece, Flyer, useCelebration } from "./Extras";
@@ -27,21 +30,9 @@ function useNow() {
   return now;
 }
 
-const Tulip = ({ x, y, size, tone }: { x: number; y: number; size: number; tone: 1 | 2 | 3 }) => (
-  <g transform={`translate(${x} ${y}) scale(${size})`}>
-    <path className="stem" d="M0 0V-26" />
-    <path className="leaf" d="M0-2C-9-6-11-14-10-20-4-16 0-10 0-2ZM0-4C7-7 9-13 9-18 3-15 0-10 0-4Z" />
-    <path className={`petal tone-${tone}`} d="M-8-38c0 8 3 14 8 14s8-6 8-14c-3 1-4 3-5 4-1-3-2-5-3-6-1 1-2 3-3 6-1-1-2-3-5-4Z" />
-  </g>
-);
-
 const Cloud = ({ x, y, size }: { x: number; y: number; size: number }) => (
   <path className="cloud" transform={`translate(${x} ${y}) scale(${size})`} d="M4 20a9 9 0 0 1 2-17 14 14 0 0 1 26-1 11 11 0 0 1 17 7 6 6 0 0 1-1 11Z" />
 );
-
-const TULIPS = Array.from({ length: 15 }, (_, i) => ({
-  x: 14 + i * 27 + (i % 3) * 5, y: 153 - (i % 4) * 5, size: 0.95 + ((i * 7) % 5) * 0.12, tone: ((i % 3) + 1) as 1 | 2 | 3,
-}));
 
 /** What's up there can be tapped: the sun or moon, and whatever flies by. By position, since the words lie over them. */
 function catchInSky(e: MouseEvent<HTMLElement>) {
@@ -49,14 +40,14 @@ function catchInSky(e: MouseEvent<HTMLElement>) {
   for (const what of [".flyer", ".orb"]) {
     const box = e.currentTarget.querySelector(what)?.getBoundingClientRect();
     if (box && e.clientX > box.left - 8 && e.clientX < box.right + 8 && e.clientY > box.top - 8 && e.clientY < box.bottom + 8)
-      hearts(e.currentTarget.querySelector(what)!);
+      petals(e.currentTarget.querySelector(what)!);
   }
 }
 
 const isNight = (now: Date) => now.getHours() < 6 || now.getHours() >= 21;
 
-/** The sun crosses the tulip field from 6 am to 9 pm; the moon and stars are out the rest of the time. */
-function Sky({ now, falling: weather }: { now: Date; falling?: "rain" | "snow" }) {
+/** The sun crosses the garden from 6 am to 9 pm; the moon and stars are out the rest of the time. */
+function Sky({ now, season, falling: weather }: { now: Date; season: Season; falling?: "rain" | "snow" }) {
   const holiday = useHoliday();
   const falling = weather || (holiday === "christmas" ? "snow" : undefined);
   const hour = now.getHours() + now.getMinutes() / 60;
@@ -82,7 +73,7 @@ function Sky({ now, falling: weather }: { now: Date; falling?: "rain" | "snow" }
         ? <path key={x} className="drop" d={`M${x} ${y}l-3 9`} />
         : <circle key={x} className="flake" cx={x} cy={y} r={1.6 + (x % 3) * 0.5} />)}
       {holiday && <HolidayScene holiday={holiday} />}
-      {TULIPS.map((tulip, i) => (holiday && holidayPlant(holiday, tulip, i)) || <Tulip key={tulip.x} {...tulip} />)}
+      {spots.map((spot, i) => (holiday && holidayPlant(holiday, spot, i)) || <Plant key={spot.x} season={season} spot={spot} i={i} />)}
     </svg>
   );
 }
@@ -101,6 +92,11 @@ export function HomePage({ name, today }: { name: string; today: string }) {
   const todos = useGet<Todo[]>("/todos", { enabled: !!todoTab });
   const care = useGet<Care>(`/care/${today}`, { enabled: on("care") });
   const dialog = useItemDialog();
+  const check = usePlannedCheck();
+
+  const season = seasonOf(today);
+  const holiday = useHoliday();
+  const skyIsBusy = holiday === "christmas" || holiday === "easter" || holiday === "july4" || holiday === "newyear"; // a star, a sunrise, fireworks
 
   const hour = now.getHours();
   const greeting = hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
@@ -110,6 +106,7 @@ export function HomePage({ name, today }: { name: string; today: string }) {
   const trip = travel.data?.next_trip;
   const habits = (on("daily") && daily.data?.habits.filter((h) => h.that_day.scheduled)) || [];
   const due = todos.data?.filter((t) => (t.done_on ? t.done_on === today : t.due && t.due <= today)) ?? [];
+  const habitsDone = habits.filter((h) => h.that_day.done).length;
   const goals = habits.filter((h) => h.kind === "habit");
   const celebration = useCelebration(today, goals.filter((h) => h.that_day.done).length, goals.length);
   const chapters = plans.data?.flatMap((p) => (p.finished ? [] : p.today.readings)).filter((r) => !r.read_on).length ?? 0;
@@ -128,7 +125,7 @@ export function HomePage({ name, today }: { name: string; today: string }) {
 
   return (
     <>
-      <section className="hero" onClick={catchInSky}>
+      <section className={`hero ${season}`} onClick={catchInSky}>
         <div>
           <h1>{greeting}, <span className="her-name">{name}</span></h1>
           <p>{longDay(today)}{on("weather") && <WeatherGlance />}</p>
@@ -141,7 +138,8 @@ export function HomePage({ name, today }: { name: string; today: string }) {
           )}
           {on("oura") && on("daily") && <OuraLine day={today} />}
         </div>
-        <Sky now={now} falling={falling} />
+        <Sky now={now} season={season} falling={falling} />
+        {!skyIsBusy && <Branch season={season} />}
         <Flyer />
         <Centerpiece />
         <Buddy night={isNight(now)} umbrella={!!falling} />
@@ -191,7 +189,8 @@ export function HomePage({ name, today }: { name: string; today: string }) {
             <section className="card">
               <header className="card-head">
                 <h2>Habits</h2>
-                <a href="#daily">{habits.filter((h) => h.that_day.done).length} of {habits.length}</a>
+                <a href="#daily">{habitsDone} of {habits.length}</a>
+                <span className="nest" aria-hidden><NestArt eggs={Math.ceil((habitsDone / habits.length) * 4)} hatched={habitsDone === habits.length} /></span>
               </header>
               <Few items={habits} row={(h) => <HabitRow key={h.id} habit={h} day={today} />} />
             </section>
@@ -208,7 +207,7 @@ export function HomePage({ name, today }: { name: string; today: string }) {
               {slots.flatMap((s) => (meals.data ?? []).filter((m) => m.slot === s.id).map((m) => (
                 <li key={m.id} className="today-meal">
                   <small>{s.name}</small>
-                  <span>{m.title}{mealDetail(m) && <small>{mealDetail(m)}</small>}</span>
+                  <span>{m.title}{mealDetail(m) && <small>{mealDetail(m)}</small>}<MayHave foods={check(m)} /></span>
                 </li>
               )))}
             </ul>

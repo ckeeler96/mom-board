@@ -1,7 +1,7 @@
 import { keepPreviousData, type Query, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { say } from "./toast";
 
-export type Settings = { display_name: string; timezone: string; today: string; hidden: string[]; welcome: boolean };
+export type Settings = { display_name: string; timezone: string; today: string; hidden: string[]; avoid: string[]; welcome: boolean };
 
 export type Recurrence = {
   freq: "daily" | "weekly" | "monthly" | "yearly";

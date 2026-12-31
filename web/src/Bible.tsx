@@ -462,9 +462,19 @@ export function NewPlan(props: { today: string; onClose: () => void; onCreated: 
             { value: "custom", label: "Bible in a year, I'll choose as I go", hint: "Pick which book comes next, any time" },
             { value: "canonical", label: "Bible in a year, Genesis to Revelation", hint: "You can still rearrange it later" },
             { value: "mixed", label: "Bible in a year, Old and New Testament together", hint: "Old Testament daily, New Testament about 5 days a week" },
-            { value: "book", label: "Study a book", hint: "One book or a few" },
+            { value: "book", label: "Study a book", hint: "One book or a few. A good way to begin" },
           ]}
         />
+        {style === "book" && (
+          <fieldset>
+            <legend>New to it? Good places to begin</legend>
+            <div className="bubbles">
+              {["John", "Mark", "Psalms", "Ruth"].map((book) => (
+                <button key={book} type="button" className="bubble" aria-pressed={picked.length === 1 && picked[0] === book} onClick={() => { setPicked([book]); setPace("1"); }}>{book}, a chapter a day</button>
+              ))}
+            </div>
+          </fieldset>
+        )}
         {picks && (
           <fieldset>
             <legend>{style === "book" ? "Which books?" : "Start with (optional)"}</legend>

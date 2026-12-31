@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { type OuraStatus, type Settings, useGet, useSave } from "./api";
 import { BiblePage } from "./Bible";
 import { BooksPage } from "./Books";
+import { Branch, seasonOf } from "./Garden";
 import { BuddyPeeking } from "./Buddy";
 import { CalendarPage } from "./Calendar";
 import { CarePage } from "./Care";
@@ -143,6 +144,7 @@ function Login() {
   const save = useSave();
   return (
     <main className="center">
+      <Branch season={seasonOf(new Date().toLocaleDateString("en-CA"))} />
       <section className="card login">
         <BuddyPeeking />
         <img src="/icon.svg" alt="" width="56" height="56" />

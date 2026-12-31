@@ -74,6 +74,8 @@ esv.org only when clicked.
 - **Update:** `git pull && docker compose up -d --build`
 - **Stop:** `docker compose down`
 - **Change the look:** Settings → Look has the colors, the background, and light, dark or automatic. Each device remembers its own.
+- **The garden:** the scene on Home follows the seasons, and an egg appears in the nest for each quarter of the day's habits.
+  They hatch when everything is done. To change the birds, their sayings or the monthly tips, see [CUSTOMIZE.md](CUSTOMIZE.md).
 - **Holidays:** the board dresses up for New Year's, Valentine's Day, Holy Week, Easter, Independence Day, Thanksgiving and
   Christmas, then goes back to her colors. The switch is under Settings → Look. The dates are worked out on the board.
 - **Hide a tab:** Settings → Tabs. What's in it is kept, and it stops loading and updating until it's back on.
@@ -108,7 +110,7 @@ docker compose up -d
 - **Focus timer** – on Daily, keeps running on every page, and adds up the day's focus time.
 - **Planner** – a week of to-dos to drag between days, the whole year on one page, and projects that group to-dos.
   "Wrapped" plays the year back as a short film, counted from what is on the board.
-- **Goals** – goals with steps or a number to reach and a photo, challenges with a streak (75 Hard, 30 days of
+- **Goals** – goals with steps or a number to reach and a photo, challenges with a streak (30 days of walking, 30 days of
   reading, or your own), and vision boards. Photos are made smaller and kept in the board's own data.
 - **Skin & Hair** – morning and evening routines for each day of the week, and a product list.
 - **Calendar** – month and week views; one-time, all-day and repeating events; drag an event to move it, or
@@ -122,6 +124,8 @@ docker compose up -d
   links to esv.org instead of including the text.
 - **Meals** – saved recipes with ingredients and steps, and a week plan that can include guests and
   eating out. One tap adds the week's ingredients to the grocery list, scaled to the number of people.
+  **Foods to avoid** marks recipes, planned meals and groceries that may have something on her list. It only compares
+  words, so it can miss things: always read the label. The list is kept in the board's own data and sent nowhere.
   There is one grocery list, split by store and section, and it remembers where each thing goes.
 - **Travel** – trips, flights, road trips, places, and `GET /api/travel/map` for the globe. A road trip is a
   list of stops in driving order. Lines run straight from stop to stop, and miles are an estimate

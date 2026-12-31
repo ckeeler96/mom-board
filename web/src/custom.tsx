@@ -1,8 +1,10 @@
 import { Star, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { Birdhouse, cardinal, Mate, Pair } from "./Cardinal";
+import { GardenCard } from "./GardenCard";
 
-/* This is the one file to edit to make the board personal. Every slot starts empty, and an empty slot
- * leaves no gap. CUSTOMIZE.md shows each one with an example. */
+/* This is the one file to edit to make the board personal. The cardinals and the garden fill
+ * most of the slots, and special days are still empty. A slot set to null leaves no gap. CUSTOMIZE.md explains each one. */
 
 export type Outfit = "glasses" | "shades" | "scarf" | "chef" | "spa" | "cross";
 
@@ -24,9 +26,9 @@ type Custom = {
   buddy: { name: string; sayings: string[]; art: BuddyArt } | null;
   /** Crosses the sky on Home once, then rests there. */
   flyer: (() => ReactNode) | null;
-  /** Stands in the flowers on Home and on the bookshelf. Tapping it shows the words and some hearts. */
+  /** Stands in the flowers on Home and on the bookshelf. Tapping it shows the words and some petals. */
   centerpiece: { label: string; words: string; art: () => ReactNode } | null;
-  /** Rises up the screen when everything is checked off. While empty, only hearts rise. */
+  /** Rises up the screen when everything is checked off. While empty, only petals rise. */
   celebration: (() => ReactNode) | null;
   /** One more card on Home, with anything in it. */
   homeCard: (() => ReactNode) | null;
@@ -35,10 +37,10 @@ type Custom = {
 };
 
 export const custom: Custom = {
-  buddy: null,
-  flyer: null,
-  centerpiece: null,
-  celebration: null,
-  homeCard: null,
+  buddy: { name: "the cardinal", sayings: ["Cheer, cheer, cheer!", "Good to see you", "Birdie, birdie, birdie!", "What a pretty day"], art: cardinal },
+  flyer: Mate,
+  centerpiece: { label: "Birdhouse", words: "Somebody's home", art: Birdhouse },
+  celebration: Pair,
+  homeCard: () => <GardenCard />,
   extraDays: { label: "Special days", icon: Star, days: [] },
 };

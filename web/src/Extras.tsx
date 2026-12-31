@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { custom } from "./custom";
-import { hearts } from "./hearts";
+import { petals } from "./petals";
 import { say } from "./toast";
 
 /* Puts what's in custom.tsx on the pages. */
@@ -16,13 +16,13 @@ export function Centerpiece() {
   const piece = custom.centerpiece;
   if (!piece) return null;
   return (
-    <button type="button" className="centerpiece" aria-label={piece.label} title={piece.label} onClick={(e) => { hearts(e.currentTarget); say(piece.words); }}>
+    <button type="button" className="centerpiece" aria-label={piece.label} title={piece.label} onClick={(e) => { petals(e.currentTarget); say(piece.words); }}>
       {piece.art()}
     </button>
   );
 }
 
-/** When the last thing on a list is checked, hearts rise up the whole screen. */
+/** When the last thing on a list is checked, petals rise up the whole screen. */
 export function useCelebration(day: string, done: number, total: number) {
   const [up, setUp] = useState(false);
   const before = useRef({ day, done, total });

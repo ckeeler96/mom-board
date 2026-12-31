@@ -1,9 +1,10 @@
 # Backlog
 
 **Personal touches** (see [CUSTOMIZE.md](CUSTOMIZE.md))
-- [ ] A character for every page
-- [ ] Something that flies across Home, and something standing in the flowers
-- [ ] A celebration, a card for Home and special days
+- [x] A character for every page
+- [x] Something that flies across Home, and something standing in the garden
+- [x] A celebration and a card for Home
+- [ ] Special days on the calendar
 
 **Notebook**
 - [ ] Pages with formatted text and checklists

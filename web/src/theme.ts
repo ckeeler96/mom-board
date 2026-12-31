@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from "react";
 
 export const themes = [
-  { id: "peony", name: "Peony", swatch: "#f58fb0" },
-  { id: "lilac", name: "Lilac", swatch: "#b79be6" },
-  { id: "cherry", name: "Cherry", swatch: "#9b1737" },
-  { id: "matcha", name: "Strawberry matcha", swatch: "#a9c48f" },
-  { id: "sage", name: "Sage", swatch: "linear-gradient(135deg, #cfd1ce 50%, #6f9a7d 50%)" },
-  { id: "sky", name: "Sky", swatch: "#86bbe8" },
-  { id: "peach", name: "Peach", swatch: "#ffb48c" },
+  { id: "cardinal", name: "Cardinal", swatch: "linear-gradient(135deg, #26434f 50%, #c8202f 50%)" },
+  { id: "dogwood", name: "Dogwood", swatch: "#eebac1" },
+  { id: "hydrangea", name: "Hydrangea", swatch: "#8fa3df" },
+  { id: "wisteria", name: "Wisteria", swatch: "#6f559f" },
+  { id: "evergreen", name: "Evergreen", swatch: "#1f4a3a" },
+  { id: "goldfinch", name: "Goldfinch", swatch: "#f2cf5b" },
+  { id: "maple", name: "Maple", swatch: "#a04018" },
 ];
 export const backgrounds = [
   { id: "", name: "Matches the color", swatch: "" },

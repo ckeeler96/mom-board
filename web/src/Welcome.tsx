@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { type Settings, useSave } from "./api";
 import { NewPlan } from "./Bible";
+import { Branch, seasonOf } from "./Garden";
 import { BuddyAtCross, BuddyPeeking } from "./Buddy";
 import { TabSwitches } from "./tabs";
 import { ThemePicker } from "./ThemePicker";
@@ -25,6 +26,7 @@ export function Welcome({ settings }: { settings: Settings }) {
   };
   return (
     <main className="center welcome">
+      <Branch season={seasonOf(settings.today)} />
       <section className="card" aria-label="Welcome">
         {step !== "bible" && <BuddyPeeking />}
         <p className="muted">Step {steps.indexOf(step) + 1} of {steps.length}</p>

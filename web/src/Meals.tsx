@@ -1,11 +1,12 @@
 import { DndContext, type DragEndEvent, MouseSensor, pointerWithin, TouchSensor, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { ListPlus, Pencil, Plus, Store as StoreIcon, X } from "lucide-react";
+import { ListPlus, Pencil, Plus, Store as StoreIcon, TriangleAlert, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import {
   type Groceries, type GroceryItem, type Meal, type PlannedMeal, type Slot, type Store, useGet, useSave,
 } from "./api";
 import { addDays, dayRange, format, longDay, toDate } from "./dates";
+import { AvoidForm, inMeal, mayHave, MayHave, useAvoid, usePlannedCheck } from "./Avoid";
 import { Buddy } from "./Buddy";
 import { say } from "./toast";
 import { Check, Choice, DeleteButton, Dialog, ErrorText, Field, Form, Stepper } from "./ui";
@@ -36,6 +37,8 @@ export const mealDetail = (m: PlannedMeal) =>
 export function MealsPage({ today }: { today: string }) {
   // Each device reopens where it was left, so the phone can stay on the grocery list.
   const [view, setView] = useState<View>(() => views.find((v) => v.id === localStorage.getItem(VIEW_KEY))?.id ?? "week");
+  const avoid = useAvoid();
+  const [choosing, setChoosing] = useState(false);
   const show = (next: View) => {
     openMealsAt(next);
     setView(next);
@@ -49,11 +52,13 @@ export function MealsPage({ today }: { today: string }) {
             <button key={v.id} aria-pressed={view === v.id} onClick={() => show(v.id)}>{v.name}</button>
           ))}
         </div>
+        <button className="button" onClick={() => setChoosing(true)}><TriangleAlert size={17} aria-hidden /> Foods to avoid{avoid.length > 0 && ` (${avoid.length})`}</button>
         <Buddy className="push head-buddy" outfit="chef" />
       </header>
       {view === "week" && <Week today={today} onShowList={() => show("groceries")} />}
       {view === "groceries" && <GroceryList />}
       {view === "recipes" && <Recipes />}
+      {choosing && <AvoidForm onClose={() => setChoosing(false)} />}
     </>
   );
 }
@@ -94,6 +99,7 @@ function Week({ today, onShowList }: { today: string; onShowList: () => void }) 
       },
     );
   };
+  const check = usePlannedCheck();
   const waiting = plan.data?.filter((m) => m.to_shop && m.day >= today).length ?? 0;
   const turn = (days: number) => {
     shop.reset();
@@ -143,7 +149,7 @@ function Week({ today, onShowList }: { today: string; onShowList: () => void }) 
                     </button>
                   </header>
                   {planned.filter((m) => m.day === day && m.slot === s.id).map((m) => (
-                    <PlannedCard key={m.id} meal={m} onTap={() => setTarget({ day, slot: s.id, entry: m })} />
+                    <PlannedCard key={m.id} meal={m} foods={check(m)} onTap={() => setTarget({ day, slot: s.id, entry: m })} />
                   ))}
                 </SlotBox>
               ))}
@@ -161,7 +167,7 @@ function SlotBox({ day, slot, children }: { day: string; slot: Slot; children: R
   return <div ref={setNodeRef} className={isOver ? "slot over" : "slot"}>{children}</div>;
 }
 
-function PlannedCard({ meal, onTap }: { meal: PlannedMeal; onTap: () => void }) {
+function PlannedCard({ meal, foods, onTap }: { meal: PlannedMeal; foods: string[]; onTap: () => void }) {
   const { listeners, setNodeRef, transform, isDragging } = useDraggable({ id: meal.id });
   return (
     <button
@@ -169,6 +175,7 @@ function PlannedCard({ meal, onTap }: { meal: PlannedMeal; onTap: () => void }) 
       style={{ transform: CSS.Translate.toString(transform) }} onClick={onTap} {...listeners}
     >
       {meal.title}{mealDetail(meal) && <small>{mealDetail(meal)}</small>}
+      <MayHave foods={foods} />
     </button>
   );
 }
@@ -187,6 +194,7 @@ function PlanForm({ target, onClose }: { target: Target; onClose: () => void }) 
   const [creating, setCreating] = useState(false);
   const [viewing, setViewing] = useState(false);
   const save = useSave(onClose);
+  const avoid = useAvoid();
 
   const typed = title.trim().toLowerCase();
   const meal = kind === "home" ? meals.data?.find((m) => m.name.toLowerCase() === typed) : undefined;
@@ -250,6 +258,7 @@ function PlanForm({ target, onClose }: { target: Target; onClose: () => void }) 
             )}
           </>
         )}
+        {typed && <MayHave foods={meal ? inMeal(meal, avoid) : mayHave(title, avoid)} />}
         <div className="pair">
           <Field label="For how many people?">
             <input
@@ -376,6 +385,7 @@ function GroceryList() {
 
 function ItemRow({ item, onEdit }: { item: GroceryItem; onEdit: (item: GroceryItem) => void }) {
   const save = useSave<GroceryItem>();
+  const foods = mayHave(item.name, useAvoid());
   const checked = save.isPending ? !item.checked_at : !!item.checked_at;
   return (
     <li className="grocery">
@@ -384,7 +394,7 @@ function ItemRow({ item, onEdit }: { item: GroceryItem; onEdit: (item: GroceryIt
           label={item.name} checked={checked} disabled={save.isPending}
           onChange={() => save.mutate({ method: "POST", path: `/groceries/items/${item.id}/check`, body: { checked: !item.checked_at } })}
         />
-        <span className={checked ? "done" : ""}>{item.name}</span>
+        <span><span className={checked ? "done" : ""}>{item.name}</span><MayHave foods={foods} /></span>
         <span className="muted">{item.quantity}</span>
       </label>
       <button className="icon-button" aria-label={`Change ${item.name}`} onClick={() => onEdit(item)}><Pencil size={15} /></button>
@@ -471,6 +481,7 @@ function Recipes() {
   const text = search.trim().toLowerCase();
   const shown = meals.data?.filter((m) => [m.name, ...m.ingredients.map((i) => i.name)].some((n) => n.toLowerCase().includes(text)));
   const meal = meals.data?.find((m) => m.id === open);
+  const avoid = useAvoid();
   return (
     <>
       <div className="row wrap">
@@ -494,6 +505,7 @@ function Recipes() {
             <strong>{m.name}</strong>
             <span className="muted">Serves {m.serves} · {plural(m.ingredients.length, "ingredient")}</span>
             <small>{m.ingredients.map((i) => i.name).join(", ")}</small>
+            <MayHave foods={inMeal(m, avoid)} />
           </button>
         ))}
       </div>
@@ -508,16 +520,18 @@ function Recipes() {
 
 function Recipe(props: { meal: Meal; people: number; onClose: () => void; onEdit?: () => void }) {
   const { meal, people } = props;
+  const avoid = useAvoid();
   return (
     <Dialog title={meal.name} onClose={props.onClose}>
       <div className="stack recipe">
         <p className="muted">
           Serves {meal.serves}.{people !== meal.serves && ` Planned for ${people}: the grocery list adjusts the amounts, but the recipe below is for ${meal.serves}.`}
         </p>
+        <MayHave foods={inMeal(meal, avoid)} />
         <h3>Ingredients</h3>
         {meal.ingredients.length ? (
           <ul className="list">
-            {meal.ingredients.map((i, n) => <li key={n} className="row"><span className="grow">{i.name}</span><span className="muted">{i.quantity}</span></li>)}
+            {meal.ingredients.map((i, n) => <li key={n} className="row"><span className="grow">{i.name}<MayHave foods={mayHave(i.name, avoid)} /></span><span className="muted">{i.quantity}</span></li>)}
           </ul>
         ) : <p className="muted">None yet.</p>}
         {meal.steps && <><h3>Steps</h3><p className="notes-text">{meal.steps}</p></>}

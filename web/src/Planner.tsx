@@ -215,7 +215,7 @@ function ProjectCard({ project, today, onEdit }: { project: Project; today: stri
   return (
     <section className="card">
       <header className="card-head">
-        {project.total > 0 && <Ring heart share={project.done / project.total} text={`${project.done}/${project.total}`} label={`${project.done} of ${project.total} done`} />}
+        {project.total > 0 && <Ring big share={project.done / project.total} text={`${project.done}/${project.total}`} label={`${project.done} of ${project.total} done`} />}
         <div className="grow">
           <h2>{project.name}</h2>
           <p className="muted">{[project.status === "paused" && "Paused", project.due && `${late ? "Was due" : "Due"} ${shortDay(project.due)}`].filter(Boolean).join(" · ")}</p>

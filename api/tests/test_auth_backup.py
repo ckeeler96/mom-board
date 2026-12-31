@@ -68,10 +68,17 @@ def test_short_password_stops_startup(env, monkeypatch):
 def test_settings(api, clock):
     clock("2027-01-02T03:00")  # still January 1 in New York
     assert api.get("/api/settings").json() == {
-        "display_name": "", "timezone": "America/New_York", "today": "2027-01-01", "hidden": [], "welcome": True}
+        "display_name": "", "timezone": "America/New_York", "today": "2027-01-01", "hidden": [], "avoid": [], "welcome": True}
     changed = api.patch("/api/settings", json={"display_name": "Kate", "timezone": "Europe/Paris"}).json()
-    assert changed == {"display_name": "Kate", "timezone": "Europe/Paris", "today": "2027-01-02", "hidden": [], "welcome": True}
+    assert changed == {"display_name": "Kate", "timezone": "Europe/Paris", "today": "2027-01-02", "hidden": [], "avoid": [], "welcome": True}
     assert api.patch("/api/settings", json={"timezone": "Mars"}).status_code == 422
+
+
+def test_foods_to_avoid_are_kept(api):
+    assert api.patch("/api/settings", json={"avoid": ["Food one", " Food two "]}).json()["avoid"] == ["Food one", "Food two"]
+    assert api.patch("/api/settings", json={"display_name": "Ann"}).json()["avoid"] == ["Food one", "Food two"]
+    assert api.patch("/api/settings", json={"avoid": [""]}).status_code == 422
+    assert api.patch("/api/settings", json={"avoid": []}).json()["avoid"] == []
 
 
 def test_welcome_is_only_for_a_new_board_and_only_once(api):

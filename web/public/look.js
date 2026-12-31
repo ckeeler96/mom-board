@@ -26,7 +26,7 @@ window.holidayOn = function (when) {
 (function () {
   var page = document.documentElement.dataset, saved = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
   var mode = saved("look-mode"), holiday = saved("look-holidays") === "off" ? null : window.holidayOn(new Date());
-  page.theme = holiday || saved("look") || "peony";
+  page.theme = holiday || saved("look") || "cardinal";
   page.bg = holiday ? "" : saved("look-background") || "";
   page.mode = mode === "light" || mode === "dark" ? mode : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 })();

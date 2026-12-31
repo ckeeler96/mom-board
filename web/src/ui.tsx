@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { type ApiError, useSave } from "./api";
 import { addDays, toDay } from "./dates";
-import { hearts } from "./hearts";
+import { petals } from "./petals";
 import { say, Toast } from "./toast";
 
 /** The message bar. An open dialog shows its own copy, as it covers and blocks the page's. */
@@ -94,7 +94,7 @@ export function Check(props: { checked: boolean; label: string; disabled?: boole
       checked={props.checked}
       disabled={props.disabled}
       onChange={(e) => {
-        if (e.target.checked && e.target.closest("li")) hearts(e.target);
+        if (e.target.checked && e.target.closest("li")) petals(e.target);
         props.onChange();
       }}
     />
@@ -146,16 +146,16 @@ export function Stepper(props: { unit: string; lastReached?: boolean; onStep: (b
   );
 }
 
-/** How far along something is, from 0 to 1. A finished ring gets a heart in the middle. */
-export function Ring(props: { share: number; text: string; label: string; heart?: boolean; color?: string }) {
+/** How far along something is, from 0 to 1. A finished ring gets a check in the middle. */
+export function Ring(props: { share: number; text: string; label: string; big?: boolean; color?: string }) {
   const length = 2 * Math.PI * 42;
   const share = Math.min(1, Math.max(0, props.share));
   return (
     <svg className="ring" viewBox="0 0 100 100" role="img" aria-label={props.label}>
       <circle cx="50" cy="50" r="42" />
       {share > 0 && <circle className="fill" cx="50" cy="50" r="42" style={props.color ? { stroke: props.color } : undefined} strokeDasharray={`${length * share} ${length}`} />}
-      {props.heart && share === 1
-        ? <path className="full" d="M50 70C34 58 28 51 28 42.5 28 36 33 31.5 39 31.5c4.5 0 8.5 2.3 11 6 2.5-3.7 6.5-6 11-6 6 0 11 4.5 11 11C72 51 66 58 50 70Z" />
+      {props.big && share === 1
+        ? <path className="full" d="M30 52l7-7 9 9 18-19 7 7-25 26Z" />
         : <text x="50" y="51">{props.text}</text>}
     </svg>
   );

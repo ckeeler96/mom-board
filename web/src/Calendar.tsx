@@ -16,7 +16,7 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MORNING_OF = -9 * 60; // nine hours after an all-day event begins at midnight
 const DAY_REMINDERS = [[MORNING_OF, "That morning, at 9"], [15 * 60, "The day before, at 9 in the morning"], [(7 * 24 - 9) * 60, "A week before, at 9 in the morning"]] as const;
 const TIMED_REMINDERS = [[0, "At the start"], [10, "10 minutes before"], [30, "30 minutes before"], [60, "1 hour before"], [120, "2 hours before"], [24 * 60, "1 day before"]] as const;
-const COLORS = ["#d63a75", "#8f5cc0", "#c2542d", "#4f7f4a", "#3a78b5", "#a5761c"];
+const COLORS = ["#b8323d", "#35709f", "#a3611a", "#4f7a4a", "#6f5fae", "#37756f"];
 
 /* ---------- Opening things from any page ---------- */
 

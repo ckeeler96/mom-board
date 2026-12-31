@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from zoneinfo import available_timezones
 
 from fastapi import Depends, FastAPI
-from pydantic import AfterValidator
+from pydantic import AfterValidator, Field
 
 from . import auth, backup, bible, books, care, daily, db, events, focus, food, goals, oura, planning, reminders, travel, undo, weather
 from .common import Body, Title, hidden_tabs, save_setting, setting, today
@@ -50,12 +50,14 @@ class Settings(Body):
     display_name: Title | None = None
     timezone: Annotated[str, AfterValidator(_timezone)] | None = None
     hidden: set[Tab] | None = None
+    avoid: list[Title] | None = Field(None, max_length=60, description="Foods the Meals tab warns about")
     welcome: Literal[False] | None = None  # put away once answered, for good
 
 
 def _settings(conn) -> dict:
     return {"display_name": setting(conn, "display_name"), "timezone": setting(conn, "timezone"), "today": today(conn),
-            "hidden": hidden_tabs(conn), "welcome": setting(conn, "welcome") == "yes"}
+            "hidden": hidden_tabs(conn), "avoid": json.loads(setting(conn, "avoid") or "[]"),
+            "welcome": setting(conn, "welcome") == "yes"}
 
 
 @app.get("/api/settings", tags=["settings"], dependencies=[Depends(auth.require_login)])
@@ -71,6 +73,8 @@ def change_settings(body: Settings):
             save_setting(conn, key, value)
         if body.hidden is not None:
             save_setting(conn, "hidden_tabs", json.dumps(sorted(body.hidden)))
+        if body.avoid is not None:
+            save_setting(conn, "avoid", json.dumps(body.avoid))
         if body.welcome is False:
             save_setting(conn, "welcome", None)
         return _settings(conn)

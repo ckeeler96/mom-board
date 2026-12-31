@@ -1,11 +1,11 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { custom, type Outfit } from "./custom";
-import { hearts } from "./hearts";
+import { petals } from "./petals";
 import { HolidayHat, holidayWrap } from "./Holiday";
 import { useHoliday } from "./theme";
 import { say } from "./toast";
 
-/* The buddy's places on the board. Who it is comes from custom.tsx; until then these show nothing. */
+/* The buddy's places on the board. Who it is comes from custom.tsx, and without one these show nothing. */
 
 /** Drawn for a viewBox of "0 0 112 112" with the head at 50, 36 and about 54 wide. */
 const outfits: Record<Outfit, ReactNode> = {
@@ -64,7 +64,7 @@ function Pet({ className = "", children }: { className?: string; children: (happ
     <button
       type="button" className={`pet ${className}${happy ? " happy" : ""}`} aria-label={`Say hi to ${name}`} title={name}
       onClick={(e) => {
-        hearts(e.currentTarget);
+        petals(e.currentTarget);
         if (sayings.length) say(sayings[pets.current++ % sayings.length]);
         setHappy(true);
       }}
