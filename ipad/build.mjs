@@ -11,7 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url)), web = join(here, "../web")
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: "inherit" });
 const SAFE = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; "
   + "connect-src 'self' https://api.open-meteo.com https://archive-api.open-meteo.com https://api.weather.gov https://openlibrary.org "
-  + "https://covers.openlibrary.org https://archive.org https://*.archive.org; object-src 'none'; base-uri 'none'; form-action 'self'";
+  + "https://covers.openlibrary.org https://archive.org https://*.archive.org "
+  + "https://oauth2.googleapis.com https://www.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'self'";
 
 // 1. The pages
 rmSync(out, { recursive: true, force: true });

@@ -22,7 +22,14 @@ export type Occurrence = {
 };
 export type EventRecord = Occurrence & { id: number; recurrence: Recurrence | null };
 type ItemBase = { id: number; title: string; start: string; end: string; all_day: boolean };
-export type EventItem = Occurrence & { type: "event"; id: number; occurrence: string; repeats: boolean };
+export type EventItem = Occurrence & {
+  type: "event"; id: number; occurrence: string; repeats: boolean;
+  google?: { id: number; calendar: string; read_only: string | null }; // from Google Calendar, and why it can't be changed here
+};
+export type GoogleStatus = {
+  app_saved: boolean; connected: boolean; last_success: string | null; problem: string | null; first: string; last: string;
+  calendars: { id: string; name: string; color: string | null; editable: boolean; shown: boolean }[];
+};
 export type FlightItem = ItemBase & { type: "flight"; trip_id: number | null };
 export type DriveItem = ItemBase & { type: "drive"; trip_id: number };
 export type ReadingItem = ItemBase & { type: "reading"; plan: string; done: boolean };

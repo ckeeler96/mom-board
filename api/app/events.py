@@ -141,14 +141,16 @@ def expand(conn, first: date, last: date) -> list[dict]:
 
 @router.get("/calendar")
 def calendar(first: Annotated[date, Query(alias="from")], last: Annotated[date, Query(alias="to")]):
-    """Everything on the calendar between two dates, inclusive: events, trips, flights,
+    """Everything on the calendar between two dates, inclusive: events, Google's events, trips, flights,
     Bible readings and to-dos."""
+    from . import google  # it builds on this module
+
     if not timedelta(0) <= last - first <= timedelta(days=400):
         raise HTTPException(422, "Choose a range of up to 400 days, with 'from' before 'to'")
     if first.year < 1900 or last.year > 2200:
         raise HTTPException(422, "Dates must be between 1900 and 2200")
     with db.tx(write=False) as conn:
-        items, hidden = expand(conn, first, last), hidden_tabs(conn)
+        items, hidden = expand(conn, first, last) + google.calendar_items(conn, first, last), hidden_tabs(conn)
         if "travel" not in hidden:
             items += travel.calendar_items(conn, first, last)
         if "bible" not in hidden:

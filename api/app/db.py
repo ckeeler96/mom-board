@@ -290,6 +290,25 @@ MIGRATIONS = [
     """
     CREATE TABLE visited (code TEXT PRIMARY KEY, status TEXT NOT NULL CHECK (status IN ('been', 'planned', 'no')));
     """,
+    """
+    CREATE TABLE google_calendars (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        color TEXT,
+        editable INTEGER NOT NULL,
+        main INTEGER NOT NULL,
+        shown INTEGER NOT NULL
+    );
+    CREATE TABLE google_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        calendar TEXT NOT NULL,
+        event TEXT NOT NULL,
+        first TEXT NOT NULL,
+        last TEXT NOT NULL,
+        data TEXT NOT NULL,
+        UNIQUE (calendar, event)
+    );
+    """,
 ]
 
 

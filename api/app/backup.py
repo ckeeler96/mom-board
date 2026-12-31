@@ -9,7 +9,7 @@ from fastapi import APIRouter
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
-from . import db, oura
+from . import db, google, oura
 from .common import today
 
 router = APIRouter(prefix="/api", tags=["backup"])
@@ -31,7 +31,9 @@ def download_backup():
             source.backup(copy)
             copy.execute("DELETE FROM sessions")
             copy.execute("DELETE FROM undo")
-            copy.executemany("DELETE FROM settings WHERE key = ?", [[k] for k in ("password_check", *oura.PRIVATE)])
+            copy.executemany("DELETE FROM settings WHERE key = ?", [[k] for k in ("password_check", *oura.PRIVATE, *google.PRIVATE)])
+            for table in google.TABLES:  # Google has these, and brings them back
+                copy.execute(f"DELETE FROM {table}")
             copy.commit()
             copy.execute("VACUUM")
             day = today(copy)

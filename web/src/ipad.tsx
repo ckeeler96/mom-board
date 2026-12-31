@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { BuddyPeeking } from "./Buddy";
 import { Branch, seasonOf } from "./Garden";
 import { toDay } from "./dates";
+import { cameBack, ReturnCode, signingInHere } from "./Google";
 
 /* The iPad app: the same pages, with the board itself running next to them in ../../ipad/engine.js instead of on a Mac. */
 
@@ -88,14 +89,15 @@ async function start() {
 }
 
 export function Start({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<"install" | "starting" | "ready" | "busy" | "failed">(installed ? "starting" : "install");
+  const [state, setState] = useState<"install" | "starting" | "ready" | "busy" | "failed" | "code">(
+    cameBack && !signingInHere ? "code" : installed || cameBack ? "starting" : "install");
   const [problem, setProblem] = useState("");
   useEffect(() => {
     if (state !== "starting") return;
     started ??= start();
     started.then(() => setState("ready"), (e: Error) => {
       setProblem(e.message);
-      setState(e.message === "busy" ? "busy" : "failed");
+      setState(e.message !== "busy" ? "failed" : cameBack ? "code" : "busy");
     });
   }, [state]);
   if (state === "ready") return children;
@@ -104,6 +106,7 @@ export function Start({ children }: { children: ReactNode }) {
       <Branch season={seasonOf(toDay(new Date()))} />
       <section className="card" aria-label="My board">
         <BuddyPeeking />
+        {state === "code" && <ReturnCode />}
         {state === "install" && (
           <>
             <h1>Put the board on your iPad</h1>
@@ -112,7 +115,7 @@ export function Start({ children }: { children: ReactNode }) {
               <li>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
               <li>Open the board from its new bluebird icon.</li>
             </ol>
-            <p className="muted">Everything you add is kept on this iPad. Only a town's rough position, for its weather, and book titles are looked up online.</p>
+            <p className="muted">Everything you add is kept on this iPad. Only a town's rough position, for its weather, and book titles are looked up online, and Google Calendar if you connect it.</p>
             <button className="button" onClick={() => setState("starting")}>Just try it here</button>
             <p className="muted">What you add while trying it here won't move to the Home Screen app by itself.</p>
           </>
@@ -144,7 +147,7 @@ export function Start({ children }: { children: ReactNode }) {
   );
 }
 
-// ---------- Copies: the only other place her data can be, since the board sends it nowhere ----------
+// ---------- Copies: the only other place the board's own data can be, since it is sent nowhere ----------
 
 const COPIED = "last-copy";
 
@@ -215,7 +218,7 @@ export function Copies() {
     <section className="card">
       <h2>Copies</h2>
       <p>
-        Everything is kept on this iPad only. Removing the app from the Home Screen erases it, so save a copy now and then:
+        What you add to the board is kept on this iPad only. Removing the app from the Home Screen erases it, so save a copy now and then:
         choose <strong>Save to Files</strong>, then iCloud Drive.
       </p>
       <p className="muted">{last ? `Last copy: ${new Date(`${last}T12:00`).toLocaleDateString(undefined, { dateStyle: "long" })}` : "No copy saved yet."}</p>

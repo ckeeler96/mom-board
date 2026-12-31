@@ -61,7 +61,8 @@ async function keep(all = false) {
   saved = now;
 }
 
-// ---------- The internet: weather and books come in, only a rough position or a title goes out ----------
+// ---------- The internet: weather and books come in, only a rough position or a title goes out.
+// Google is asked and told only what app/google.py says, once she has signed in ----------
 
 async function lookUp(id, address) {
   if (address.startsWith("https://openlibrary.org/")) { // it asks for at most one search a second
@@ -71,7 +72,12 @@ async function lookUp(id, address) {
   }
   let status = 0, content = navigator.onLine ? "service" : "offline";
   try {
-    const response = await fetch(address, { signal: AbortSignal.timeout(20_000), credentials: "omit", referrerPolicy: "no-referrer" });
+    const { url = address, ...how } = address.startsWith("{") ? JSON.parse(address) : {};
+    if (url !== address) {
+      if (!/^https:\/\/(oauth2|www)\.googleapis\.com\//.test(url)) throw new Error("not Google");
+      if (!how.body) delete how.body;
+    }
+    const response = await fetch(url, { ...how, signal: AbortSignal.timeout(20_000), credentials: "omit", referrerPolicy: "no-referrer" });
     content = new Uint8Array(await response.arrayBuffer());
     status = response.status;
   } catch { /* told apart above */ }

@@ -22,6 +22,10 @@ the empty app at `https://<account>.github.io/mom-board/`. The address is public
 - **Save copies.** Everything is on that one iPad, and removing the app from the Home Screen erases it. Settings → Copies saves
   the board to a file, best kept in iCloud Drive, and brings it back. A backup from the Mac version works too.
 - **Updates** come by themselves after each push. They download when the app opens and show the next time it's opened.
+- **Google Calendar:** Settings → Google Calendar shows her Google events on the board, and adds, changes and deletes them.
+  It needs a free registration at Google once; the steps are on that page. After that she signs in once. The sign-in stays on
+  the iPad and is left out of copies. Only events on a Google calendar are ever sent to Google. Events with guests, birthdays
+  and calendars shared to look at only are changed in Google Calendar itself.
 - **Not in the iPad app:** Oura, live plane positions, and reminders while the board is closed.
 
 How it works is in [ipad/README.md](ipad/README.md).

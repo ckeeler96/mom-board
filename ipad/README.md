@@ -11,6 +11,9 @@ browser ([Pyodide](https://pyodide.org)), so there is only one board to maintain
 | `sw.js` | Keeps the app's files on the iPad, so it opens without internet |
 | `../web/src/ipad.tsx` | The page side: adding it to the Home Screen, starting up, copies |
 
+Google Calendar (`api/app/google.py`) is the only thing here that signs in anywhere or sends changes out. The request is worked
+through again each time Google answers, so the same change is only ever sent once.
+
 Every change is stored before the page says it's saved, in one step, so a change is either all there or not there at all.
 
 Build and try it: `npm ci && node build.mjs`, then `python3 -m http.server -d dist 8090` and open <http://localhost:8090>.

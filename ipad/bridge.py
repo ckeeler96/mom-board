@@ -5,12 +5,13 @@
 - Looking something up on the internet stops the work, lets engine.js fetch it, then does the work again with the answer.
 """
 import asyncio
-import json
+import functools
 import os
 import sys
 import threading
 import traceback
 import types
+from json import dumps
 
 os.environ.update(DATA_DIR="/data", LIVE_FLIGHTS="false")  # adsb.lol doesn't answer web pages, only servers
 
@@ -20,7 +21,7 @@ sys.modules["concurrent.interpreters"] = types.SimpleNamespace(ExecutionFailed=R
 import anyio.to_thread
 import httpx
 
-from app import auth, backup, library, main, weather
+from app import auth, backup, db, google, library, main, weather
 
 
 class NeedsInternet(BaseException):
@@ -45,9 +46,13 @@ async def _here(function, *args, **_):
     return function(*args)
 
 
-def _get(url: str, params=None, **_) -> httpx.Response:
-    request = httpx.Request("GET", url, params=params)
+def _request(method: str, url: str, params=None, data=None, json=None, headers=None, **_) -> httpx.Response:
+    request = httpx.Request(method, url, params=params, data=data, json=json, headers=headers)
     address = str(request.url)
+    if method != "GET" or "authorization" in request.headers:  # only Google; engine.js checks
+        # The same words again get the same answer, so doing the work again never sends a change twice.
+        address = dumps({"method": method, "url": address, "body": request.content.decode(),
+                         "headers": {k: v for k, v in request.headers.items() if k in ("authorization", "content-type")}})
     if address not in _current:
         _asked[:] = [address]
         raise NeedsInternet
@@ -60,7 +65,8 @@ def _get(url: str, params=None, **_) -> httpx.Response:
 
 threading.Thread = _Job
 anyio.to_thread.run_sync = _here
-httpx.get = _get
+httpx.request = _request
+httpx.get = functools.partial(_request, "GET")
 library.SEARCH_GAP = 0  # engine.js keeps the pause between searches
 main.app.dependency_overrides[auth.require_login] = lambda: None  # the iPad's own passcode keeps it private
 _LOCKS = {weather._fetch: weather._lock, library._work: library._working}
@@ -111,7 +117,7 @@ async def handle(work: int, method: str, path: str, body):
         sent = [{"status": 500, "headers": []}, {"body": b'{"detail": "Something went wrong. Please try again."}'}]
     _answers.pop(work, None)
     headers = {k.decode(): v.decode() for k, v in sent[0]["headers"] if k != b"content-length"}
-    return sent[0]["status"], json.dumps(headers), b"".join(m.get("body", b"") for m in sent[1:])
+    return sent[0]["status"], dumps(headers), b"".join(m.get("body", b"") for m in sent[1:])
 
 
 def run(work: int, job) -> str | None:
@@ -131,11 +137,17 @@ def run(work: int, job) -> str | None:
 
 def restore(data) -> str | None:
     """Replace everything with a saved copy. Gives the reason if it can't."""
+    with db.tx(write=False) as conn:  # copies leave it out, and this iPad is still signed in
+        signed_in = {k: google.setting(conn, k) for k in google.PRIVATE if k != google.STATUS}
     try:
         backup.restore(data.to_bytes())
     except SystemExit as error:
         return str(error)
     main.prepare()
+    with db.tx() as conn:
+        for key, value in signed_in.items():
+            if value:
+                google.save_setting(conn, key, value)
     return None
 
 

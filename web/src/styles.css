@@ -397,6 +397,8 @@ progress::-moz-progress-bar { background: var(--accent); }
 .notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
 .notes article { background: var(--bg); border-radius: 14px; padding: 8px 16px 16px; }
 .notes article header { display: flex; align-items: center; justify-content: space-between; }
+.google-calendars label { min-height: 44px; } #google details > * + * { margin-top: 12px; }
+.sign-in-code { overflow-wrap: anywhere; user-select: all; }
 .notes p, .notes-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Daily */

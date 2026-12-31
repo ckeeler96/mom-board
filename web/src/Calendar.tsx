@@ -4,12 +4,14 @@ import {
 import { BookOpen, Car, Check as Tick, Luggage, Plane, Plus } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
-  type CalendarItem, type EventItem, type EventRecord, type Occurrence, type Recurrence, useGet, useSave,
+  type CalendarItem, type EventItem, type EventRecord, type GoogleStatus, type Occurrence, onIpad, type Recurrence, useGet, useSave,
 } from "./api";
 import { addDays, clock, covers, dayRange, format, longDay, toDate, toDay } from "./dates";
 import { Buddy } from "./Buddy";
 import { custom, type ExtraDay } from "./custom";
+import { GoogleTrouble } from "./Google";
 import { useTabs } from "./tabs";
+import { say } from "./toast";
 import { Check, DeleteButton, Dialog, ErrorText, Field, Form, Stepper } from "./ui";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -44,7 +46,9 @@ export function useItemDialog(): DialogState {
 export function ItemDialog({ state }: { state: DialogState }) {
   if (!state.target) return null;
   if ("day" in state.target) return <EventForm title="New event" initial={blank(state.target.day, state.target.time)} onClose={state.close} />;
-  return <EditEvent item={state.target.item} onClose={state.close} />;
+  const { item } = state.target;
+  if (item.google?.read_only) return <LookOnly item={item} why={item.google.read_only} onClose={state.close} />;
+  return <EditEvent item={item} onClose={state.close} />;
 }
 
 export function ItemRow(props: { item: CalendarItem; when?: string; onOpen: (item: CalendarItem) => void }) {
@@ -60,7 +64,7 @@ export function ItemRow(props: { item: CalendarItem; when?: string; onOpen: (ite
         <span>
           <strong className={"done" in item && item.done ? "done" : ""}>{item.title}</strong>
           <small>
-            {[props.when, time, item.type === "event" && item.location, item.type === "flight" && "local times"].filter(Boolean).join(" · ")}
+            {[props.when, time, item.type === "event" && item.location, item.type === "event" && item.google?.calendar, item.type === "flight" && "local times"].filter(Boolean).join(" · ")}
           </small>
         </span>
       </button>
@@ -94,7 +98,17 @@ const later = (time: string, days: number, minutes = 0) =>
 const daysBetween = (a: string, b: string) => Math.round((toDate(b).getTime() - toDate(a).getTime()) / 86_400_000);
 const minuteOf = (time: string) => Number(time.slice(11, 13)) * 60 + Number(time.slice(14, 16));
 /** A shade deeper than the dot, so white words on it are easy to read. */
-const behindWhite = (i: EventItem) => `color-mix(in srgb, ${i.color ?? COLORS[0]} 86%, #000)`;
+const behindWhite = (i: EventItem) => {
+  const color = i.color ?? COLORS[0];
+  if (!i.google) return `color-mix(in srgb, ${color} 86%, #000)`;
+  // Google has pale colors too: go darker until white stands out at least 4.5 to 1.
+  const light = [1, 3, 5].map((at) => (parseInt(color.slice(at, at + 2), 16) || 0) / 255);
+  let share = 0.86;
+  const shine = () => light.map((v) => v * share).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, v, n) => sum + v * [0.2126, 0.7152, 0.0722][n], 0);
+  while (1.05 / (shine() + 0.05) < 4.5) share -= 0.02;
+  return `color-mix(in srgb, ${color} ${Math.round(share * 100)}%, #000)`;
+};
 const keyOf = (i: EventItem) => `${i.id} ${i.occurrence}`;
 
 function useNarrow() {
@@ -134,10 +148,18 @@ export function CalendarPage({ today }: { today: string }) {
     .map((i) => (i.type === "event" ? { ...i, ...moved[keyOf(i)] } : i));
   const moveTo = (item: EventItem, start: string) => {
     if (start.slice(0, 16) === item.start.slice(0, 16)) return;
+    if (item.google) {
+      const to = `${longDay(start)}${item.all_day ? "" : `, ${clock(start)}`}`;
+      if (item.google.read_only) return say(item.google.read_only);
+      // This one can't be undone with a tap, so a slip of the finger is caught here.
+      if (!window.confirm(`Move “${item.title}” to ${to} in Google Calendar?`)) return;
+    }
     const length = Date.parse(`${item.end}Z`) - Date.parse(`${item.start}Z`);
     setMoved((now) => ({ ...now, [keyOf(item)]: { start, end: later(start, 0, length / 60_000) } }));
     move.mutate(
-      { method: "POST", path: `/events/${item.id}/move`, body: { start, occurrence: item.repeats ? item.occurrence : null } },
+      item.google
+        ? { method: "POST", path: `/google/events/${item.google.id}/move`, body: { start } }
+        : { method: "POST", path: `/events/${item.id}/move`, body: { start, occurrence: item.repeats ? item.occurrence : null } },
       { onSettled: () => setMoved({}) }, // only runs for the newest move
     );
   };
@@ -184,6 +206,7 @@ export function CalendarPage({ today }: { today: string }) {
         )}
       </div>
       <ErrorText error={found.error ?? move.error} />
+      {onIpad && <GoogleTrouble />}
       {view === "month" && <Month {...shared} month={month} days={days} day={day} onDay={setDay} />}
       {view === "week" && (narrow
         ? <WeekList {...shared} days={days} />
@@ -518,7 +541,8 @@ export function blank(day: string, time = "09:00"): Occurrence {
 
 function EditEvent({ item, onClose }: { item: EventItem; onClose: () => void }) {
   const [scope, setScope] = useState<"once" | "series" | null>(item.repeats ? null : "series");
-  const series = useGet<EventRecord>(`/events/${item.id}`, { enabled: scope === "series" });
+  const series = useGet<EventRecord & { own_pattern?: boolean }>(
+    item.google ? `/google/events/${item.google.id}/series` : `/events/${item.id}`, { enabled: scope === "series" });
 
   if (scope === null)
     return (
@@ -530,14 +554,29 @@ function EditEvent({ item, onClose }: { item: EventItem; onClose: () => void }) 
         </div>
       </Dialog>
     );
-  if (scope === "once") return <EventForm title="Edit this date" initial={item} once={item} onClose={onClose} />;
+  if (scope === "once") return <EventForm title="Edit this date" initial={item} once={item} google={item.google} onClose={onClose} />;
   // Wait for a fresh copy: an earlier one may predate the last change.
   if (!series.data || !series.isFetchedAfterMount)
-    return <Dialog title={item.title} onClose={onClose}><ErrorText error={series.error} /></Dialog>;
+    return <Dialog title={item.title} onClose={onClose}>{series.error ? <ErrorText error={series.error} /> : item.google && <p role="status">Asking Google…</p>}</Dialog>;
   return (
-    <EventForm title="Edit event" initial={series.data} series={series.data} onClose={onClose} />
+    <EventForm title="Edit event" initial={series.data} series={series.data} google={item.google} ownPattern={series.data.own_pattern} onClose={onClose} />
   );
 }
+
+/** A Google event that has to be changed in Google Calendar. */
+function LookOnly({ item, why, onClose }: { item: EventItem; why: string; onClose: () => void }) {
+  const [first, last] = [longDay(item.start), longDay(item.end)];
+  return (
+    <Dialog title={item.title} onClose={onClose}>
+      <p>{first}{last !== first && ` to ${last}`}{!item.all_day && `, ${clock(item.start)} – ${clock(item.end)}`}</p>
+      {item.location && <p>{item.location}</p>}
+      {item.notes && <p className="notes-text">{item.notes}</p>}
+      <p className="muted">On the Google calendar “{item.google?.calendar}”. {why}</p>
+    </Dialog>
+  );
+}
+
+const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
 type Ends = "never" | "date" | "count";
 
@@ -546,6 +585,8 @@ export function EventForm(props: {
   initial: Occurrence;
   series?: EventRecord;
   once?: EventItem;
+  google?: EventItem["google"]; // set when this event is on a Google calendar
+  ownPattern?: boolean; // it repeats in a way only Google Calendar can change
   onClose: () => void;
   onSaved?: () => void;
 }) {
@@ -566,6 +607,13 @@ export function EventForm(props: {
   const [until, setUntil] = useState(old?.until ?? addDays(initial.start, 90));
   const [count, setCount] = useState(old?.count ?? 10);
   const save = useSave(() => { props.onSaved?.(); props.onClose(); });
+  const isNew = !series && !once;
+  const google = useGet<GoogleStatus>("/google", { enabled: onIpad && isNew });
+  const choices = isNew && google.data?.connected ? google.data.calendars.filter((c) => c.editable && c.shown) : [];
+  const [usual, setUsual] = useRemembered("new-event-calendar", "");
+  const calendar = isNew ? choices.find((c) => c.id === usual) : undefined;
+  const [key] = useState(newKey); // pressing Save again after a lost connection can't add it twice
+  const atGoogle = !!props.google || !!calendar;
 
   const set = (changes: Partial<typeof form>) => setForm({ ...form, ...changes });
   const weekday = (toDate(startDay).getDay() + 6) % 7; // 0 = Monday, as the server counts
@@ -586,6 +634,8 @@ export function EventForm(props: {
       start: `${startDay}T${form.all_day ? "00:00" : startTime}`,
       end: `${endDay}T${form.all_day ? "00:00" : endTime}`,
     };
+    const { color: _, remind: __, ...plain } = body;
+    if (once && props.google) return save.mutate({ method: "PUT", path: `/google/events/${props.google.id}`, body: plain });
     if (once)
       return save.mutate({ method: "PUT", path: `/events/${once.id}/occurrences/${once.occurrence}`, body });
     const recurrence = freq
@@ -597,12 +647,18 @@ export function EventForm(props: {
           count: ends === "count" ? count : null,
         }
       : null;
+    if (props.google) return save.mutate({ method: "PUT", path: `/google/events/${props.google.id}`, body: { ...plain, recurrence, series: true } });
+    if (calendar) return save.mutate({ method: "POST", path: "/google/events", body: { ...plain, recurrence, calendar: calendar.id, key } });
     save.mutate({
       method: series ? "PUT" : "POST",
       path: series ? `/events/${series.id}` : "/events",
       body: { ...body, recurrence },
     });
   };
+
+  const remove = () => save.mutate({
+    method: "DELETE", path: once ? `/events/${once.id}/occurrences/${once.occurrence}` : `/events/${series!.id}`,
+  });
 
   const unit = { daily: "day", weekly: "week", monthly: "month", yearly: "year" };
   return (
@@ -617,12 +673,12 @@ export function EventForm(props: {
             <DeleteButton
               label={once ? "Remove this date" : "Delete"}
               busy={save.isPending}
-              onDelete={() =>
-                save.mutate({
-                  method: "DELETE",
-                  path: once ? `/events/${once.id}/occurrences/${once.occurrence}` : `/events/${series!.id}`,
-                })
-              }
+              onDelete={() => {
+                if (!props.google) return remove();
+                const what = series?.recurrence || props.ownPattern ? `every date of “${initial.title}”` : `“${initial.title}”${once ? " on this date" : ""}`;
+                if (window.confirm(`Delete ${what} from Google Calendar? It will be gone from your other devices too.`))
+                  save.mutate({ method: "DELETE", path: `/google/events/${props.google.id}?which=${once ? "once" : "series"}` });
+              }}
             />
           )
         }
@@ -630,6 +686,14 @@ export function EventForm(props: {
         <Field label="Title">
           <input required autoFocus maxLength={200} value={form.title} onChange={(e) => set({ title: e.target.value })} />
         </Field>
+        {choices.length > 0 && (
+          <Field label="Calendar" hint={calendar ? "Saved to Google Calendar, so it shows on your other devices too." : "Stays on this iPad."}>
+            <select value={calendar?.id ?? ""} onChange={(e) => setUsual(e.target.value)}>
+              <option value="">This board only</option>
+              {choices.map((c) => <option key={c.id} value={c.id}>Google: {c.name}</option>)}
+            </select>
+          </Field>
+        )}
         <label className="row">
           <Check label="All day" checked={form.all_day} onChange={() => set({ all_day: !form.all_day, remind: form.remind === null ? null : form.all_day ? 30 : MORNING_OF })} /> All day
         </label>
@@ -653,7 +717,8 @@ export function EventForm(props: {
             </Field>
           )}
         </div>
-        {!once && (
+        {props.ownPattern && <p className="muted">It repeats on a pattern of its own. To change which days, use Google Calendar.</p>}
+        {!once && !props.ownPattern && (
           <>
             <div className="pair">
               <Field
@@ -716,19 +781,19 @@ export function EventForm(props: {
             )}
           </>
         )}
-        <Field label="Remind me">
+        {!atGoogle && <Field label="Remind me">
           <select value={form.remind ?? ""} onChange={(e) => set({ remind: e.target.value === "" ? null : Number(e.target.value) })}>
             <option value="">No reminder</option>
             {(form.all_day ? DAY_REMINDERS : TIMED_REMINDERS).map(([minutes, words]) => <option key={minutes} value={minutes}>{words}</option>)}
           </select>
-        </Field>
+        </Field>}
         <Field label="Where">
           <input value={form.location} onChange={(e) => set({ location: e.target.value })} />
         </Field>
         <Field label="Notes">
           <textarea rows={2} value={form.notes} onChange={(e) => set({ notes: e.target.value })} />
         </Field>
-        <fieldset className="colors">
+        {atGoogle ? <p className="muted">Google Calendar takes care of its reminder and color{props.google && `. This is on “${props.google.calendar}”`}.</p> : <fieldset className="colors">
           <legend>Color</legend>
           {(COLORS.includes(initial.color ?? COLORS[0]) ? COLORS : [initial.color!, ...COLORS]).map((c, i) => (
             <input
@@ -736,7 +801,7 @@ export function EventForm(props: {
               checked={form.color === c} onChange={() => set({ color: c })}
             />
           ))}
-        </fieldset>
+        </fieldset>}
       </Form>
     </Dialog>
   );

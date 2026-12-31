@@ -11,6 +11,7 @@ import { CarePage } from "./Care";
 import { DailyPage } from "./Daily";
 import { FocusPill } from "./Focus";
 import { GoalsPage } from "./Goals";
+import { cameBack, useGoogle } from "./Google";
 import { HomePage } from "./Home";
 import { MealsPage } from "./Meals";
 import { OuraPage } from "./Oura";
@@ -30,7 +31,7 @@ const TravelPage = lazy(() => import("./Travel"));
 const underMore = ["oura", "planner", "goals", "weather", "books", "care", "travel", "settings"];
 
 const pageFromHash = () => {
-  if (location.pathname === "/oura") return "settings"; // coming back from Oura's sign-in
+  if (location.pathname === "/oura" || cameBack) return "settings"; // coming back from a sign-in
   const id = location.hash.slice(1);
   return pages.some((p) => p.id === id) ? id : "home";
 };
@@ -67,6 +68,7 @@ export function App() {
   const [asked, setPage] = useState(pageFromHash);
   const [more, setMore] = useState(false);
   useLaptopClock(settings.data);
+  useGoogle(!!settings.data);
   const hidden = settings.data?.hidden ?? [];
   const page = hidden.includes(asked) ? "home" : asked; // an old link to a tab that is switched off
   const oura = useGet<OuraStatus>("/oura", { refetchInterval: 5 * 60_000, enabled: !!settings.data && !hidden.includes("oura") }).data;

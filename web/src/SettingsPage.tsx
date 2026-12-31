@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { onIpad, type Settings, useSave } from "./api";
 import { BuddyOverEdge } from "./Buddy";
+import { GoogleSettings } from "./Google";
 import { OuraSettings } from "./Oura";
 import { NotificationSettings } from "./Reminders";
 import { TabSwitches } from "./tabs";
@@ -50,7 +51,7 @@ export function SettingsPage({ settings }: { settings: Settings }) {
           <ErrorText error={tabs.error} />
         </section>
         <NotificationSettings />
-        {!onIpad && <OuraSettings />}
+        {onIpad ? <GoogleSettings /> : <OuraSettings />}
         <section className="card">
           <h2>Time zone</h2>
           <p>{settings.timezone.replaceAll("_", " ")}</p>
